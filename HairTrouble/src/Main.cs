@@ -28,7 +28,9 @@ namespace Destrospean.HairTrouble
     {
         [Tunable]
         protected static bool kInstantiator;
-
+        
+        protected static bool sSkipOnSimAppearanceChanged;
+        
         static Main()
         {
             CommonUtils.ReplaceMethod<Genetics, Replacements>(nameof(Replacements.InheritHairColor));
@@ -51,6 +53,15 @@ namespace Destrospean.HairTrouble
                 }
             }
             var listeners = new List<EventListener>();
+            var editSpecialOutfit = OutfitExtensions.EditSpecialOutfit;
+            OutfitExtensions.EditSpecialOutfit = (sim, specialOutfitKey) =>
+                {
+                    sSkipOnSimAppearanceChanged = true;
+                    var retVal = editSpecialOutfit(sim, specialOutfitKey);
+                    sSkipOnSimAppearanceChanged = false;
+                    ((HudModel)Responder.Instance.HudModel).NotifySimChanged(sim.ObjectId);
+                    return retVal;
+                };
             World.OnObjectPlacedInLotEventHandler += (sender, e) => DebugUtils.TryDisplayScriptError(() =>
                 {
                     if (e is World.OnObjectPlacedInLotEventArgs onObjectPlacedInLotEventArgs)
@@ -261,6 +272,10 @@ namespace Destrospean.HairTrouble
 
         public static void OnSimAppearanceChanged(ObjectGuid objectGuid)
         {
+            if (sSkipOnSimAppearanceChanged)
+            {
+                return;
+            }
             var simDescription = GameObject.GetObject<Sim>(objectGuid).SimDescription;
             if (simDescription == null)
             {

@@ -19,17 +19,17 @@ namespace Destrospean
         [Tunable]
         protected static bool kInstantiator;
         
-        public static event InteractionInstanceDelegate InteractionEnded;
+        public static InteractionInstanceDelegate InteractionEnded;
         
         public delegate void InteractionInstanceDelegate(InteractionInstance interactionInstance);
         
-        public static event InteractionInstanceDelegate InteractionStarted;
+        public static InteractionInstanceDelegate InteractionStarted;
 
-        public static event InteractionInstanceDelegate StandardEntryReached;
+        public static InteractionInstanceDelegate StandardEntryReached;
 
-        public static event InteractionInstanceDelegate StandardExitReached;
+        public static InteractionInstanceDelegate StandardExitReached;
 
-        public static event WaitForSynchronizationLevelDelegate WaitedForSynchronizationLevel;
+        public static WaitForSynchronizationLevelDelegate WaitedForSynchronizationLevel;
         
         public delegate void WaitForSynchronizationLevelDelegate(InteractionInstance interactionInstance, Sim.SyncLevel syncLevel);
         

@@ -52,29 +52,29 @@ namespace Destrospean.OutfitAssignment
                             }
                             if (x.SpecialOutfitKey.StartsWith(oldCategoryPrefix))
                             {
-                                if (x.SimDescription.HasSpecialOutfit(x.SpecialOutfitKey) && x.SimDescription.CreatedSim != null && (x.SimDescription.CreatedSim.CurrentOutfitCategory != OutfitCategories.Special || x.SimDescription.CreatedSim.CurrentOutfitIndex != x.SimDescription.GetSpecialOutfitIndexFromKey(ResourceUtils.HashString32(x.SpecialOutfitKey))))
-                                {
-                                    x.SimDescription.RemoveSpecialOutfit(x.SpecialOutfitKey);
-                                }
                                 x.SpecialOutfitKey = x.SpecialOutfitKey.Replace(oldCategoryPrefix, x.SimDescription.GetAssignedOutfitPrefix(true));
                                 return;
                             }
                             var prefix = x.SimDescription.GetAssignedOutfitPrefix();
-                            if (!x.SpecialOutfitKey.StartsWith(prefix))
+                            if (x.SpecialOutfitKey.StartsWith(OutfitAssignmentUtils.OutfitAssignmentPrefix) && !x.SpecialOutfitKey.StartsWith(prefix))
                             {
                                 x.SpecialOutfitKey = x.SpecialOutfitKey.Replace(OutfitAssignmentUtils.OutfitAssignmentPrefix, prefix);
                             }
-                            if (OutfitAssignmentUtils.AssignedOutfits.ContainsKey(x.SpecialOutfitKey) || !x.SimDescription.HasSpecialOutfit(x.SpecialOutfitKey))
+                            var oldKey = x.SpecialOutfitKey.Replace(prefix, OutfitAssignmentUtils.OutfitAssignmentPrefix);
+                            if (OutfitAssignmentUtils.AssignedOutfits.TryGetValue(oldKey, out var assignedOutfit))
+                            {
+                                OutfitAssignmentUtils.AssignedOutfits[x.SpecialOutfitKey] = assignedOutfit;
+                                OutfitAssignmentUtils.AssignedOutfits.Remove(oldKey);
+                                return;
+                            }
+                            var oldIndex = x.SimDescription.GetSpecialOutfitIndexFromKey(ResourceUtils.HashString32(oldKey));
+                            if (oldIndex == -1)
                             {
                                 return;
                             }
-                            var specialOutfitIndex = x.SimDescription.GetSpecialOutfitIndexFromKey(ResourceUtils.HashString32(x.SpecialOutfitKey));
-                            OutfitAssignmentUtils.AssignedOutfits[x.SpecialOutfitKey] = new OutfitAssignmentUtils.AssignedOutfit(x.SimDescription.GetSpecialOutfit(x.SpecialOutfitKey));
-                            if (x.SimDescription.CreatedSim == null || x.SimDescription.CreatedSim.CurrentOutfitCategory != OutfitCategories.Special || x.SimDescription.CreatedSim.CurrentOutfitIndex != specialOutfitIndex)
-                            {
-                                x.SimDescription.RemoveSpecialOutfit(x.SpecialOutfitKey);
-                            }
-                            OutfitAssignmentUtils.OnSpecialOutfitConverted(x.SimDescription, x.SpecialOutfitKey, specialOutfitIndex);
+                            OutfitAssignmentUtils.AssignedOutfits[x.SpecialOutfitKey] = new OutfitAssignmentUtils.AssignedOutfit(x.SimDescription.GetSpecialOutfit(oldKey));
+                            OutfitAssignmentUtils.IndexOutfitAssignments();
+                            OutfitAssignmentUtils.OnSpecialOutfitConverted(x.SimDescription, x.SpecialOutfitKey, oldIndex);
                         });
                     OutfitAssignmentUtils.PreviousOutfits.RemoveAll(x => !OutfitAssignmentUtils.OutfitAssignments.Exists(y => y.SimDescription == x.SimDescription));
                     foreach (var sim in Queries.GetObjects<Sim>())
@@ -142,6 +142,20 @@ namespace Destrospean.OutfitAssignment
                     simDescriptionDisposedListener = null;
                     simInstantiatedListener = null;
                 };
+            InteractionInstanceAdditions.InteractionEnded += interactionInstance =>
+                {
+                    try
+                    {
+                        if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && outfitAssignment.ExitCallbackType == InteractionInstanceTypeUtils.CallbackTypes.InteractionEnded)
+                        {
+                            interactionInstance.InstanceActor.SwitchToPreviousOutfit();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
+                    }
+                };
             InteractionInstanceAdditions.InteractionStarted += interactionInstance =>
                 {
                     try
@@ -169,11 +183,25 @@ namespace Destrospean.OutfitAssignment
                         ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
                     }
                 };
-            InteractionInstanceAdditions.InteractionEnded += interactionInstance =>
+            InteractionInstanceAdditions.StandardEntryReached += interactionInstance =>
                 {
                     try
                     {
-                        if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && outfitAssignment.ExitCallbackType == InteractionInstanceTypeUtils.CallbackTypes.InteractionEnded)
+                        if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && (outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.OutfitChanged || outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.StandardEntry))
+                        {
+                            interactionInstance.InstanceActor.SwitchToAssignedOutfit(outfitAssignment);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
+                    }
+                };
+            InteractionInstanceAdditions.StandardExitReached += interactionInstance =>
+                {
+                    try
+                    {
+                        if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && outfitAssignment.ExitCallbackType == InteractionInstanceTypeUtils.CallbackTypes.StandardExit)
                         {
                             interactionInstance.InstanceActor.SwitchToPreviousOutfit();
                         }
@@ -210,34 +238,6 @@ namespace Destrospean.OutfitAssignment
                                     }
                                     break;
                             }
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
-                    }
-                };
-            InteractionInstanceAdditions.StandardEntryReached += interactionInstance =>
-                {
-                    try
-                    {
-                        if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && (outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.OutfitChanged || outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.StandardEntry))
-                        {
-                            interactionInstance.InstanceActor.SwitchToAssignedOutfit(outfitAssignment);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
-                    }
-                };
-            InteractionInstanceAdditions.StandardExitReached += interactionInstance =>
-                {
-                    try
-                    {
-                        if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && outfitAssignment.ExitCallbackType == InteractionInstanceTypeUtils.CallbackTypes.StandardExit)
-                        {
-                            interactionInstance.InstanceActor.SwitchToPreviousOutfit();
                         }
                     }
                     catch (Exception ex)
