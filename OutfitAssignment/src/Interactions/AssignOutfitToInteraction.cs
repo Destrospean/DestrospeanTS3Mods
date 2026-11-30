@@ -33,7 +33,7 @@ namespace Destrospean.OutfitAssignment.Interactions
             public override string GetInteractionName(Sim actor, GameObject target, InteractionObjectPair iop)
             {
                 var targetSim = target as Sim;
-                return Common.Localize(targetSim != null && targetSim.IsFemale, kLocalizationKey + "/Names:" + (IsPartial ? "Partial" : "Full"));
+                return Common.Localize(targetSim != null && targetSim.IsFemale, kLocalizationKey + "/Names:Full");
             }
 
             public override string[] GetPath(bool isFemale)

@@ -31,7 +31,6 @@ namespace Destrospean.OutfitAssignment
             {
                 NRaasMasterControllerIntegration.Init();
             }
-            EventListener simAgeTransitionListener = null;
             EventListener simDescriptionDisposedListener = null;
             EventListener simInstantiatedListener = null;
             World.sOnObjectPlacedInLotEventHandler += (sender, e) =>
@@ -91,22 +90,6 @@ namespace Destrospean.OutfitAssignment
                     {
                         AddInteractions(dresser);
                     }
-                    simAgeTransitionListener = EventTracker.AddListener(EventTypeId.kSimAgeTransition, evt =>
-                        {
-                            try
-                            {
-                                if (evt.TargetObject is Sim sim)
-                                {
-                                    sim.SimDescription.RemoveAllOutfitAssignments(true);
-                                    OutfitAssignmentUtils.PreviousOutfits.RemoveAll(x => x.SimDescription == sim.SimDescription);
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
-                            }
-                            return ListenerAction.Keep;
-                        });
                     simDescriptionDisposedListener = EventTracker.AddListener(EventTypeId.kSimDescriptionDisposed, evt =>
                         {
                             try
@@ -141,10 +124,8 @@ namespace Destrospean.OutfitAssignment
                 };
             World.sOnWorldQuitEventHandler += (sender, e) =>
                 {
-                    EventTracker.RemoveListener(simAgeTransitionListener);
                     EventTracker.RemoveListener(simDescriptionDisposedListener);
                     EventTracker.RemoveListener(simInstantiatedListener);
-                    simAgeTransitionListener = null;
                     simDescriptionDisposedListener = null;
                     simInstantiatedListener = null;
                 };
