@@ -210,14 +210,14 @@ namespace Destrospean.OutfitAssignment
                 {
                     sim.AddAssignedOutfit(outfitAssignment.SpecialOutfitKey);
                 }
-                string categoryForGlobalKey = null;
-                var outfitCategory = outfitAssignment.SpecialOutfitKey.StartsWith(OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix) || outfitAssignment.SpecialOutfitKey.StartsWith(categoryForGlobalKey = sim.GetGlobalAssignedOutfitPrefix(true)) ? (OutfitCategories)Enum.Parse(typeof(OutfitCategories), outfitAssignment.SpecialOutfitKey.Substring((categoryForGlobalKey ?? OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix).Length)) : OutfitCategories.Special;
+                string categoryPrefix;
+                var outfitCategory = outfitAssignment.SpecialOutfitKey.StartsWith(categoryPrefix = sim.GetAssignedOutfitPrefix(true)) || outfitAssignment.SpecialOutfitKey.StartsWith(categoryPrefix = sim.GetGlobalAssignedOutfitPrefix(true)) ? (OutfitCategories)Enum.Parse(typeof(OutfitCategories), outfitAssignment.SpecialOutfitKey.Substring(categoryPrefix.Length)) : OutfitCategories.Special;
                 if (outfitCategory == 0)
                 {
                     return false;
                 }
                 sim.SimDescription.CreateOutfitForCategoryIfNecessary(outfitCategory);
-                spin = new Sim.SwitchOutfitHelper(sim, outfitCategory, outfitAssignment.SpecialOutfitKey.StartsWith(categoryForGlobalKey ?? OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix) ? Tuning.kPickRandomOutfitIndex ? RandomUtil.GetInt(sim.SimDescription.GetOutfitCount(outfitCategory) - 1) : 0 : sim.SimDescription.GetSpecialOutfitIndexFromKey(ResourceUtils.HashString32(outfitAssignment.SpecialOutfitKey)));
+                spin = new Sim.SwitchOutfitHelper(sim, outfitCategory, outfitAssignment.SpecialOutfitKey.StartsWith(categoryPrefix) ? Tuning.kPickRandomOutfitIndex ? RandomUtil.GetInt(sim.SimDescription.GetOutfitCount(outfitCategory) - 1) : 0 : sim.SimDescription.GetSpecialOutfitIndexFromKey(ResourceUtils.HashString32(outfitAssignment.SpecialOutfitKey)));
             }
             spin.Start();
             spin.Wait(true);

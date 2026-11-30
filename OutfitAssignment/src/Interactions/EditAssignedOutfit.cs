@@ -38,7 +38,7 @@ namespace Destrospean.OutfitAssignment.Interactions
             public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
             {
                 var targetSim = IsGlobal ? null : target as Sim ?? actor;
-                return Array.Exists(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix) /*&& (targetSim != null || x.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix()))*/);
+                return Array.Exists(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(targetSim?.GetAssignedOutfitPrefix(true) ?? actor.GetGlobalAssignedOutfitPrefix(true)));
             }
         }
         
@@ -52,7 +52,7 @@ namespace Destrospean.OutfitAssignment.Interactions
                 TargetIsSim = true
             };
 
-        private const string kLocalizationKey = "/Interactions/EditAssignedOutfit";
+        protected const string kLocalizationKey = "/Interactions/EditAssignedOutfit";
         
         public static InteractionDefinition Singleton = new Definition();
         
@@ -66,7 +66,7 @@ namespace Destrospean.OutfitAssignment.Interactions
         {
             var targetSim = isGlobal ? null : target as Sim ?? actor;
             var targetOrActor = targetSim ?? actor;
-            if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.ConvertAll(Array.FindAll(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => (targetSim != null || x.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix())) && !x.SpecialOutfitKey.StartsWith(OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix)), x => Array.Find(InteractionInstanceTypeUtils.InteractionInstanceTypes, y => y.FullName == x.InteractionInstanceType))))
+            if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.ConvertAll(Array.FindAll(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(targetSim?.GetAssignedOutfitPrefix(true) ?? actor.GetGlobalAssignedOutfitPrefix(true))), x => Array.Find(InteractionInstanceTypeUtils.InteractionInstanceTypes, y => y.FullName == x.InteractionInstanceType))))
             {
                 OutfitAssignmentUtils.OutfitAssignment outfitAssignment = null;
                 var specialOutfitKey = "";

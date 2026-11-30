@@ -64,7 +64,7 @@ namespace Destrospean.OutfitAssignment.Interactions
             }
         }
         
-        private const string kLocalizationKey = "/Interactions/AssignOutfitToInteraction";
+        protected const string kLocalizationKey = "/Interactions/AssignOutfitToInteraction";
         
         public static InteractionDefinition GlobalOutfitSingleton = new Definition
             {
@@ -246,7 +246,7 @@ namespace Destrospean.OutfitAssignment.Interactions
                         specialOutfitKey = outfitAssignment.SpecialOutfitKey;
                     }
                 }
-                specialOutfitKey = string.IsNullOrEmpty(specialOutfitKey) ? (targetSim == null ? actor.GetGlobalAssignedOutfitPrefix() : "OutfitAssignment_") + DownloadContent.GenerateGUID() : specialOutfitKey;
+                specialOutfitKey = string.IsNullOrEmpty(specialOutfitKey) ? (targetSim?.GetAssignedOutfitPrefix() ?? actor.GetGlobalAssignedOutfitPrefix()) + DownloadContent.GenerateGUID() : specialOutfitKey;
                 var isPreexisting = targetSim != null && !isPartial && targetSim.SimDescription.HasSpecialOutfit(specialOutfitKey);
                 if (targetSim == null && actor.SimDescription.HasSpecialOutfit(specialOutfitKey) || isPartial && targetOrActor.SimDescription.HasSpecialOutfit(specialOutfitKey))
                 {

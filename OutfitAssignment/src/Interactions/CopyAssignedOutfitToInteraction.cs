@@ -40,11 +40,11 @@ namespace Destrospean.OutfitAssignment.Interactions
             public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
             {
                 var targetSim = IsGlobal ? null : target as Sim ?? actor;
-                return Array.Exists(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix) /*&& (targetSim != null || x.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix()))*/);
+                return Array.Exists(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(targetSim?.GetAssignedOutfitPrefix(true) ?? actor.GetGlobalAssignedOutfitPrefix(true)));
             }
         }
-        
-        private const string kLocalizationKey = "/Interactions/CopyAssignedOutfitToInteraction";
+
+        protected const string kLocalizationKey = "/Interactions/CopyAssignedOutfitToInteraction";
         
         public static InteractionDefinition GlobalOutfitSingleton = new Definition
             {
@@ -70,7 +70,7 @@ namespace Destrospean.OutfitAssignment.Interactions
             {
                 var targetSim = isGlobal ? null : target as Sim ?? actor;
                 var sourceSpecialOutfitKey = "";
-                if (!InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var sourceInteractionInstanceTypes, Array.ConvertAll(Array.FindAll(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => (targetSim != null || x.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix())) && !x.SpecialOutfitKey.StartsWith(OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix)), x => Array.Find(InteractionInstanceTypeUtils.InteractionInstanceTypes, y => y.FullName == x.InteractionInstanceType)), Common.Localize(kLocalizationKey + "/Miscellaneous:SelectSourceNamespace"), Common.Localize(kLocalizationKey + "/Miscellaneous:SelectSourceInteraction")))
+                if (!InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var sourceInteractionInstanceTypes, Array.ConvertAll(Array.FindAll(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(targetSim?.GetAssignedOutfitPrefix(true) ?? actor.GetGlobalAssignedOutfitPrefix(true))), x => Array.Find(InteractionInstanceTypeUtils.InteractionInstanceTypes, y => y.FullName == x.InteractionInstanceType)), Common.Localize(kLocalizationKey + "/Miscellaneous:SelectSourceNamespace"), Common.Localize(kLocalizationKey + "/Miscellaneous:SelectSourceInteraction")))
                 {
                     if (isGlobal)
                     {
@@ -91,7 +91,7 @@ namespace Destrospean.OutfitAssignment.Interactions
                 }
                 if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var destinationInteractionInstanceTypes, null, Common.Localize(kLocalizationKey + "/Miscellaneous:SelectDestinationNamespace"), Common.Localize(kLocalizationKey + "/Miscellaneous:SelectDestinationInteraction")) && AssignOutfitToInteraction.TryGetEntryCallbackType(targetSim, actor, sourceInteractionInstanceTypes[0], out var entryCallbackType) && AssignOutfitToInteraction.TryGetExitCallbackType(targetSim, actor, sourceInteractionInstanceTypes[0], out var exitCallbackType))
                 {
-                    var destinationSpecialOutfitKey = (targetSim == null ? actor.GetGlobalAssignedOutfitPrefix() : "OutfitAssignment_") + DownloadContent.GenerateGUID();
+                    var destinationSpecialOutfitKey = (targetSim?.GetAssignedOutfitPrefix() ?? actor.GetGlobalAssignedOutfitPrefix()) + DownloadContent.GenerateGUID();
                     if (OutfitAssignmentUtils.AssignedOutfits.ContainsKey(sourceSpecialOutfitKey))
                     {
                         if (OutfitAssignmentUtils.ShowPartOverrideListDialog(OutfitAssignmentUtils.AssignedOutfits[destinationSpecialOutfitKey] = new OutfitAssignmentUtils.AssignedOutfit(OutfitAssignmentUtils.AssignedOutfits[sourceSpecialOutfitKey]), out var partOverrides))

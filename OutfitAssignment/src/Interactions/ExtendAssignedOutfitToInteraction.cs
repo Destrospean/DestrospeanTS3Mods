@@ -37,13 +37,13 @@ namespace Destrospean.OutfitAssignment.Interactions
             public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
             {
                 var targetSim = IsGlobal ? null : target as Sim ?? actor;
-                return Array.Exists(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => true /*targetSim != null || x.SpecialOutfitKey.StartsWith(OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix) || x.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix())*/);
+                return Array.Exists(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => true);
             }
         }
         
-        private const string kCopyAssignedOutfitMiscellaneousLocalizationKey = "/Interactions/CopyAssignedOutfitToInteraction/Miscellaneous";
+        protected const string kCopyAssignedOutfitMiscellaneousLocalizationKey = "/Interactions/CopyAssignedOutfitToInteraction/Miscellaneous";
         
-        private const string kLocalizationKey = "/Interactions/ExtendAssignedOutfitToInteraction";
+        protected const string kLocalizationKey = "/Interactions/ExtendAssignedOutfitToInteraction";
         
         public static InteractionDefinition GlobalOutfitSingleton = new Definition
             {

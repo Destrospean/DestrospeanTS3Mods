@@ -44,7 +44,7 @@ namespace Destrospean.OutfitAssignment.Interactions
             }
         }
 
-        private const string kLocalizationKey = "/Interactions/AssignOutfitCategoryToInteraction";
+        protected const string kLocalizationKey = "/Interactions/AssignOutfitCategoryToInteraction";
         
         public static InteractionDefinition GlobalOutfitSingleton = new Definition
             {
@@ -71,7 +71,7 @@ namespace Destrospean.OutfitAssignment.Interactions
             {
                 foreach (var interactionInstanceType in selectedInteractionInstanceTypes)
                 {
-                    targetSim.GetSimDescription().AssignOutfitToInteraction(targetSim == null ? actor.GetGlobalAssignedOutfitPrefix(true) + outfitCategory : OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix + outfitCategory, interactionInstanceType, entryCallbackType.Value, exitCallbackType.Value, actor.SimDescription);
+                    targetSim.GetSimDescription().AssignOutfitToInteraction((targetSim?.GetAssignedOutfitPrefix(true) ?? actor.GetGlobalAssignedOutfitPrefix(true)) + outfitCategory, interactionInstanceType, entryCallbackType ?? default, exitCallbackType ?? default, actor.SimDescription);
                 }
             }
             else if (isGlobal)
@@ -83,58 +83,59 @@ namespace Destrospean.OutfitAssignment.Interactions
 
         public static bool TryGetOutfitCategory(Sim sim, Sim fallbackSim, Type interactionInstanceType, out OutfitCategories outfitCategory)
         {
-            const string localizationKey = "/Dialogs/OutfitCategoryDialog";
-            if (ComboSelectionDialog.Show(Common.Localize(sim != null && sim.IsFemale, localizationKey + ":Title"), new SortedDictionary<string, object>(new AssignOutfitToInteraction.DummyComparer())
+            const string entryKey = "/Dialogs/OutfitCategoryDialog";
+            var categoryPrefix = sim?.GetAssignedOutfitPrefix(true) ?? fallbackSim.GetGlobalAssignedOutfitPrefix(true);
+            if (ComboSelectionDialog.Show(Common.Localize(sim != null && sim.IsFemale, entryKey + ":Title"), new SortedDictionary<string, object>(new AssignOutfitToInteraction.DummyComparer())
                 {
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:None"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:None"),
                         nameof(OutfitCategories.None)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:Everyday"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:Everyday"),
                         nameof(OutfitCategories.Everyday)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:Formalwear"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:Formalwear"),
                         nameof(OutfitCategories.Formalwear)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:Sleepwear"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:Sleepwear"),
                         nameof(OutfitCategories.Sleepwear)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:Swimwear"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:Swimwear"),
                         nameof(OutfitCategories.Swimwear)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:Athletic"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:Athletic"),
                         nameof(OutfitCategories.Athletic)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:Career"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:Career"),
                         nameof(OutfitCategories.Career)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:Outerwear"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:Outerwear"),
                         nameof(OutfitCategories.Outerwear)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:MartialArts"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:MartialArts"),
                         nameof(OutfitCategories.MartialArts)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:Naked"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:Naked"),
                         nameof(OutfitCategories.Naked)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:Singed"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:Singed"),
                         nameof(OutfitCategories.Singed)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:SkinnyDippingTowel"),
+                        Common.Localize(sim != null && sim.IsFemale, entryKey + "/Options:SkinnyDippingTowel"),
                         nameof(OutfitCategories.SkinnyDippingTowel)
                     }
-                }, sim.GetSimDescription().TryGetOutfitAssignment(interactionInstanceType, out var outfitAssignment, fallbackSim.SimDescription) && outfitAssignment.SpecialOutfitKey.StartsWith(OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix) ? outfitAssignment.SpecialOutfitKey.Substring(OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix.Length) : nameof(OutfitCategories.Everyday)) is string text)
+                }, sim.GetSimDescription().TryGetOutfitAssignment(interactionInstanceType, out var outfitAssignment, fallbackSim.SimDescription) && outfitAssignment.SpecialOutfitKey.StartsWith(categoryPrefix) ? outfitAssignment.SpecialOutfitKey.Substring(categoryPrefix.Length) : nameof(OutfitCategories.Everyday)) is string text)
             {
                 outfitCategory = (OutfitCategories)Enum.Parse(typeof(OutfitCategories), text);
                 return true;

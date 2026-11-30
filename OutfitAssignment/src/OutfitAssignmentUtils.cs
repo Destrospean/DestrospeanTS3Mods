@@ -114,12 +114,12 @@ namespace Destrospean.OutfitAssignment
                 return sIndexedOutfitAssignments;
             }
         }
-
-        public const string OutfitAssignmentCategoryPrefix = "OutfitAssignment_Category_";
-
+        
         public delegate void OutfitAssignmentDelegate(OutfitAssignment outfitAssignment);
         
-        public const string OutfitAssignmentGlobalPrefix = "OutfitAssignment_Global_";
+        public const string OutfitAssignmentGlobalPrefix = OutfitAssignmentPrefix + "Global_";
+        
+        public const string OutfitAssignmentPrefix = "OutfitAssignment_";
         
         [PersistableStatic(true)]
         public static List<OutfitAssignment> OutfitAssignments = new List<OutfitAssignment>();
@@ -250,10 +250,25 @@ namespace Destrospean.OutfitAssignment
         {
             return OutfitAssignments.FindAll(x => simDescription == null && x.SimDescription == null || simDescription != null && x.SimDescription != null && simDescription.SimDescriptionId == x.SimDescription.SimDescriptionId).ToArray();
         }
-
+        
+        public static string GetAssignedOutfitPrefix(this Sim sim, bool isCategory = false)
+        {
+            return sim.SimDescription.GetAssignedOutfitPrefix(isCategory);
+        }
+        
+        public static string GetAssignedOutfitPrefix(this SimDescription simDescription, bool isCategory = false)
+        {
+            return OutfitAssignmentPrefix + OutfitUtils.GetAgePrefix(simDescription.Age, true) + OutfitUtils.GetGenderPrefix(simDescription.Gender) + (isCategory ? "_Category_" : "_");
+        }
+        
         public static string GetGlobalAssignedOutfitPrefix(this Sim sim, bool isCategory = false)
         {
-            return OutfitAssignmentGlobalPrefix + OutfitUtils.GetAgePrefix(sim.SimDescription.Age, true) + OutfitUtils.GetGenderPrefix(sim.SimDescription.Gender) + (isCategory ? "_Category_" : "_");
+            return sim.SimDescription.GetGlobalAssignedOutfitPrefix(isCategory);
+        }
+        
+        public static string GetGlobalAssignedOutfitPrefix(this SimDescription simDescription, bool isCategory = false)
+        {
+            return OutfitAssignmentGlobalPrefix + OutfitUtils.GetAgePrefix(simDescription.Age, true) + OutfitUtils.GetGenderPrefix(simDescription.Gender) + (isCategory ? "_Category_" : "_");
         }
 
         public static void IndexOutfitAssignments()
@@ -261,7 +276,7 @@ namespace Destrospean.OutfitAssignment
             sIndexedOutfitAssignments = new Dictionary<string, OutfitAssignment>();
             foreach (var outfitAssignment in OutfitAssignments)
             {
-                sIndexedOutfitAssignments[(outfitAssignment.SimDescription == null ? outfitAssignment.SpecialOutfitKey.Substring(OutfitAssignmentGlobalPrefix.Length, 2) + "_" : "") + outfitAssignment.InteractionInstanceType + (outfitAssignment.SimDescription == null ? "" : "_" + outfitAssignment.SimDescription.SimDescriptionId)] = outfitAssignment;
+                sIndexedOutfitAssignments[outfitAssignment.SpecialOutfitKey.Substring(outfitAssignment.SimDescription == null ? OutfitAssignmentGlobalPrefix.Length : OutfitAssignmentPrefix.Length, 2) + "_" + outfitAssignment.InteractionInstanceType + (outfitAssignment.SimDescription == null ? "" : "_" + outfitAssignment.SimDescription.SimDescriptionId)] = outfitAssignment;
             }
         }
 
@@ -335,10 +350,10 @@ namespace Destrospean.OutfitAssignment
             }
             OutfitCategories outfitCategory;
             int outfitIndex;
-            string categoryForGlobalKey = null;
-            if (outfitAssignment.SpecialOutfitKey.StartsWith(OutfitAssignmentCategoryPrefix) || outfitAssignment.SpecialOutfitKey.StartsWith(categoryForGlobalKey = sim.GetGlobalAssignedOutfitPrefix(true)))
+            string categoryPrefix;
+            if (outfitAssignment.SpecialOutfitKey.StartsWith(categoryPrefix = sim.GetAssignedOutfitPrefix(true)) || outfitAssignment.SpecialOutfitKey.StartsWith(categoryPrefix = sim.GetGlobalAssignedOutfitPrefix(true)))
             {
-                if ((outfitCategory = (OutfitCategories)Enum.Parse(typeof(OutfitCategories), outfitAssignment.SpecialOutfitKey.Substring((categoryForGlobalKey ?? OutfitAssignmentCategoryPrefix).Length))) == 0)
+                if ((outfitCategory = (OutfitCategories)Enum.Parse(typeof(OutfitCategories), outfitAssignment.SpecialOutfitKey.Substring(categoryPrefix.Length))) == 0)
                 {
                     return;
                 }
@@ -403,7 +418,7 @@ namespace Destrospean.OutfitAssignment
 
         public static bool TryGetOutfitAssignment(this SimDescription simDescription, Type interactionInstanceType, out OutfitAssignment outfitAssignment, SimDescription fallbackSimDescription = null)
         {
-            return simDescription == null ? fallbackSimDescription.TryGetGlobalOutfitAssignment(interactionInstanceType, out outfitAssignment) : IndexedOutfitAssignments.TryGetValue(interactionInstanceType.FullName + "_" + simDescription.SimDescriptionId, out outfitAssignment);
+            return simDescription == null ? fallbackSimDescription.TryGetGlobalOutfitAssignment(interactionInstanceType, out outfitAssignment) : IndexedOutfitAssignments.TryGetValue(OutfitUtils.GetAgePrefix(simDescription.Age, true) + OutfitUtils.GetGenderPrefix(simDescription.Gender) + "_" + interactionInstanceType.FullName + "_" + simDescription.SimDescriptionId, out outfitAssignment);
         }
 
         public static void UnassignGlobalOutfitToInteraction(this SimDescription simDescription, Type interactionInstanceType)

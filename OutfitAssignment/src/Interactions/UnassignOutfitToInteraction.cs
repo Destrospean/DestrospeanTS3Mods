@@ -42,7 +42,7 @@ namespace Destrospean.OutfitAssignment.Interactions
             }
         }
         
-        private const string kLocalizationKey = "/Interactions/UnassignOutfitToInteraction";
+        protected const string kLocalizationKey = "/Interactions/UnassignOutfitToInteraction";
         
         public static InteractionDefinition GlobalOutfitSingleton = new Definition
             {

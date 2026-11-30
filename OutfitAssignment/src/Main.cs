@@ -42,8 +42,22 @@ namespace Destrospean.OutfitAssignment
                 };
             World.sOnWorldLoadFinishedEventHandler += (sender, e) =>
                 {
-                    OutfitAssignmentUtils.OutfitAssignments.RemoveAll(x => x.SimDescription == null && x.SpecialOutfitKey.StartsWith(OutfitAssignmentUtils.OutfitAssignmentCategoryPrefix));
+                    const string oldCategoryPrefix = OutfitAssignmentUtils.OutfitAssignmentPrefix + "Category_";
+                    OutfitAssignmentUtils.OutfitAssignments.RemoveAll(x => x.SimDescription == null && x.SpecialOutfitKey.StartsWith(oldCategoryPrefix));
+                    OutfitAssignmentUtils.OutfitAssignments.ForEach(x =>
+                        {
+                            if (x.SpecialOutfitKey.StartsWith(oldCategoryPrefix))
+                            {
+                                x.SpecialOutfitKey = x.SpecialOutfitKey.Replace(oldCategoryPrefix, x.SimDescription.GetAssignedOutfitPrefix(true));
+                            }
+                            var prefix = x.SimDescription.GetAssignedOutfitPrefix();
+                            if (x.SimDescription != null && !x.SpecialOutfitKey.StartsWith(prefix))
+                            {
+                                x.SpecialOutfitKey = x.SpecialOutfitKey.Replace(OutfitAssignmentUtils.OutfitAssignmentPrefix, prefix);
+                            }
+                        });
                     OutfitAssignmentUtils.PreviousOutfits.RemoveAll(x => !OutfitAssignmentUtils.OutfitAssignments.Exists(y => y.SimDescription == x.SimDescription));
+                    OutfitAssignmentUtils.IndexOutfitAssignments();
                     foreach (var sim in Queries.GetObjects<Sim>())
                     {
                         AddInteractions(sim);
