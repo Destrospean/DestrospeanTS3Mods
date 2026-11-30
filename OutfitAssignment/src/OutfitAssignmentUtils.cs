@@ -277,6 +277,7 @@ namespace Destrospean.OutfitAssignment
                     {
                         simDescription.RemoveSpecialOutfit(outfitAssignment.SpecialOutfitKey);
                     }
+                    OutfitUnassigned?.Invoke(outfitAssignment);
                 }
             }
             IndexOutfitAssignments();
