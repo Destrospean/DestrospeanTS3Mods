@@ -74,7 +74,11 @@ namespace Destrospean.OutfitAssignment
                             {
                                 return;
                             }
-                            OutfitAssignmentUtils.AssignedOutfits[x.SpecialOutfitKey] = new OutfitAssignmentUtils.AssignedOutfit(x.SimDescription.GetSpecialOutfit(oldKey));
+                            if (!OutfitAssignmentUtils.AssignedOutfits.ContainsKey(x.SpecialOutfitKey))
+                            {
+                                OutfitAssignmentUtils.AssignedOutfits[x.SpecialOutfitKey] = new OutfitAssignmentUtils.AssignedOutfit(x.SimDescription.GetSpecialOutfit(oldKey));
+                            }
+                            x.SimDescription.RemoveSpecialOutfitAtIndex(oldIndex);
                             OutfitAssignmentUtils.OnSpecialOutfitConverted(x.SimDescription, x.SpecialOutfitKey, oldIndex);
                         });
                     OutfitAssignmentUtils.PreviousOutfits.RemoveAll(x => !OutfitAssignmentUtils.OutfitAssignments.Exists(y => y.SimDescription == x.SimDescription));
