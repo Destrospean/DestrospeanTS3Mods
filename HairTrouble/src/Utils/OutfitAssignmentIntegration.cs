@@ -711,6 +711,15 @@ namespace Destrospean.Utils.HairTrouble
                     EditAssignedOutfit_Original.Singleton = EditAssignedOutfit.Singleton;
                 };
             OutfitAssignmentUtils.OutfitUnassigned += outfitAssignment => SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.Remove(outfitAssignment.SpecialOutfitKey);
+            OutfitAssignmentUtils.SpecialOutfitConverted += (simDescription, specialOutfitKey, index) =>
+                {
+                    int outfitHairDataIndex;
+                    if (SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState.TryGetValue(simDescription.SimDescriptionId, out var outfitHairDataList) && (outfitHairDataIndex = outfitHairDataList.FindIndex(x => x.Category == OutfitCategories.Special && x.Index == index)) > -1)
+                    {
+                        SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState[specialOutfitKey] = outfitHairDataList[outfitHairDataIndex];
+                        outfitHairDataList.RemoveAt(outfitHairDataIndex);
+                    }
+                };
         }
     }
 }

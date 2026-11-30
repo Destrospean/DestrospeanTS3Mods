@@ -18,30 +18,20 @@ namespace Destrospean
     {
         [Tunable]
         protected static bool kInstantiator;
+        
+        public static event InteractionInstanceDelegate InteractionEnded;
+        
+        public delegate void InteractionInstanceDelegate(InteractionInstance interactionInstance);
+        
+        public static event InteractionInstanceDelegate InteractionStarted;
 
-        public delegate void InteractionInstanceAction(InteractionInstance interactionInstance);
+        public static event InteractionInstanceDelegate StandardEntryReached;
 
-        public delegate void WaitForSynchronizationLevelAction(InteractionInstance interactionInstance, Sim.SyncLevel syncLevel);
+        public static event InteractionInstanceDelegate StandardExitReached;
 
-        public static InteractionInstanceAction OnInteractedStarted = interactionInstance =>
-            {
-            };
-
-        public static InteractionInstanceAction OnInteractionEnded = interactionInstance =>
-            {
-            };
-
-        public static InteractionInstanceAction StandardEntryPreCallCallback = interactionInstance =>
-            {
-            };
-
-        public static InteractionInstanceAction StandardExitPostCallCallback = interactionInstance =>
-            {
-            };
-
-        public static WaitForSynchronizationLevelAction OnWaitForSynchronizationLevel = (interactionInstance, syncLevel) =>
-            {
-            };
+        public static event WaitForSynchronizationLevelDelegate WaitedForSynchronizationLevel;
+        
+        public delegate void WaitForSynchronizationLevelDelegate(InteractionInstance interactionInstance, Sim.SyncLevel syncLevel);
         
         static InteractionInstanceAdditions()
         {
@@ -103,7 +93,7 @@ namespace Destrospean
             {
                 return false;
             }
-            OnInteractedStarted(interactionInstance);
+            InteractionStarted?.Invoke(interactionInstance);
             interactionInstance.StartInteraction();
             var actorless = interactionInstance.InteractionDefinition is IActorlessDefinition;
             var notIntermediate = false;
@@ -204,7 +194,7 @@ namespace Destrospean
             try
             {
                 interactionInstance.ValidatePostconditions(succeeded);
-                OnInteractionEnded(interactionInstance);
+                InteractionEnded?.Invoke(interactionInstance);
                 return succeeded;
             }
             catch (Exception ex)
@@ -228,7 +218,7 @@ namespace Destrospean
         public void StandardEntry(bool addToUseList)
         {
             var interactionInstance = (InteractionInstance)(object)this;
-            StandardEntryPreCallCallback(interactionInstance);
+            StandardEntryReached?.Invoke(interactionInstance);
             interactionInstance.mInteractionState = InteractionInstance.InteractionState.StandardEntry;
             if (addToUseList)
             {
@@ -258,7 +248,7 @@ namespace Destrospean
             {
                 interactionInstance.InstanceActor.LookAtManager.ClearInteractionLookAt();
             }
-            StandardExitPostCallCallback(interactionInstance);
+            StandardExitReached?.Invoke(interactionInstance);
         }
 
         public bool WaitForSynchronizationLevelWithSim(Sim targetSim, Sim.SyncLevel desiredSynchLevel, ExitReason exitReasonInterrupt, float giveupTime, SyncLoopCallbackFunction loopCallback, float notifySimMinutes, bool performSocializeWithTest)
@@ -306,7 +296,7 @@ namespace Destrospean
                 sim.OnWaitForSynchronizationLevelWithSimFailed(targetSim);
                 return false;
             }
-            OnWaitForSynchronizationLevel(sim.CurrentInteraction, desiredSynchLevel);
+            WaitedForSynchronizationLevel?.Invoke(sim.CurrentInteraction, desiredSynchLevel);
             return true;
         }
     }

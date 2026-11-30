@@ -123,14 +123,18 @@ namespace Destrospean.OutfitAssignment
         
         [PersistableStatic(true)]
         public static List<OutfitAssignment> OutfitAssignments = new List<OutfitAssignment>();
-
+        
         public static event OutfitAssignmentDelegate OutfitUnassigned;
         
         public static readonly BodyTypes[] OverridableBodyTypes;
 
         [PersistableStatic(true)]
         public static List<Outfit> PreviousOutfits = new List<Outfit>();
+        
+        public static event SpecialOutfitDelegate SpecialOutfitConverted;
 
+        public delegate void SpecialOutfitDelegate(SimDescription simDescription, string specialOutfitKey, int index);
+        
         public static List<SimDescription> TimeToChangeBackList = new List<SimDescription>();
 
         static OutfitAssignmentUtils()
@@ -278,6 +282,11 @@ namespace Destrospean.OutfitAssignment
             {
                 sIndexedOutfitAssignments[outfitAssignment.SpecialOutfitKey.Substring(outfitAssignment.SimDescription == null ? OutfitAssignmentGlobalPrefix.Length : OutfitAssignmentPrefix.Length, 2) + "_" + outfitAssignment.InteractionInstanceType + (outfitAssignment.SimDescription == null ? "" : "_" + outfitAssignment.SimDescription.SimDescriptionId)] = outfitAssignment;
             }
+        }
+        
+        public static void OnSpecialOutfitConverted(SimDescription simDescription, string specialOutfitKey, int index)
+        {
+            SpecialOutfitConverted?.Invoke(simDescription, specialOutfitKey, index);
         }
 
         public static void RemoveAllOutfitAssignments(this SimDescription simDescription, bool removeSpecialOutfits = false)
