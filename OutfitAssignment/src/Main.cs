@@ -3,6 +3,7 @@ using Destrospean.OutfitAssignment.Interactions;
 using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.ActorSystems.Children;
+using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Destrospean.Utils;
 using Sims3.Gameplay.EventSystem;
 using Sims3.Gameplay.Objects.ShelvesStorage;
@@ -50,6 +51,7 @@ namespace Destrospean.OutfitAssignment
                             {
                                 return;
                             }
+                            x.SimDescription = SimDescription.Find(x.SimDescription.SimDescriptionId);
                             if (x.SpecialOutfitKey.StartsWith(oldCategoryPrefix))
                             {
                                 x.SpecialOutfitKey = x.SpecialOutfitKey.Replace(oldCategoryPrefix, x.SimDescription.GetAssignedOutfitPrefix(true));
@@ -73,10 +75,10 @@ namespace Destrospean.OutfitAssignment
                                 return;
                             }
                             OutfitAssignmentUtils.AssignedOutfits[x.SpecialOutfitKey] = new OutfitAssignmentUtils.AssignedOutfit(x.SimDescription.GetSpecialOutfit(oldKey));
-                            OutfitAssignmentUtils.IndexOutfitAssignments();
                             OutfitAssignmentUtils.OnSpecialOutfitConverted(x.SimDescription, x.SpecialOutfitKey, oldIndex);
                         });
                     OutfitAssignmentUtils.PreviousOutfits.RemoveAll(x => !OutfitAssignmentUtils.OutfitAssignments.Exists(y => y.SimDescription == x.SimDescription));
+                    OutfitAssignmentUtils.IndexOutfitAssignments();
                     foreach (var sim in Queries.GetObjects<Sim>())
                     {
                         AddInteractions(sim);
