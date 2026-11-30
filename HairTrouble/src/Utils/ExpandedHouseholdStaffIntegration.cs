@@ -20,35 +20,107 @@ using Sims3.Gameplay.Interactions;
 using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
 using Sims3.SimIFace.CAS;
+using Sims3.SimIFace.CustomContent;
+using Sims3.UI;
 using static Sims3.Gameplay.Gameflow;
+using CloneServiceProfile_Original = ExpandedHouseholdStaff::Destrospean.ExpandedHouseholdStaff.Interactions.CloneServiceProfile;
 using EditServiceUniform_Original = ExpandedHouseholdStaff::Destrospean.ExpandedHouseholdStaff.Interactions.EditServiceUniform;
 using FileUtils_Original = ExpandedHouseholdStaff::Destrospean.Utils.ExpandedHouseholdStaff.FileUtils;
+using ObjectPickerDialog = Destrospean.UI.Dialogs.ObjectPickerDialog;
+using ResetServiceUniform_Original = ExpandedHouseholdStaff::Destrospean.ExpandedHouseholdStaff.Interactions.ResetServiceUniform;
 
 namespace Destrospean.Utils.HairTrouble
 {
     public static class ExpandedHouseholdStaffIntegration
     {
+        public class CloneServiceProfile : CloneServiceProfile_Original
+        {
+            [DoesntRequireTuning]
+            public new class Definition : ImmediateInteractionDefinition<Sim, GameObject, CloneServiceProfile>
+            {
+                private readonly CloneServiceProfile_Original.Definition mBaseDefinition = new CloneServiceProfile_Original.Definition();
+                
+                public override string GetInteractionName(Sim actor, GameObject target, InteractionObjectPair iop)
+                {
+                    return mBaseDefinition.GetInteractionName(actor, target, iop);
+                }
+
+                public override string[] GetPath(bool isFemale)
+                {
+                    return mBaseDefinition.GetPath(isFemale);
+                }
+
+                public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
+                {
+                    return mBaseDefinition.Test(actor, target, isAutonomous, ref greyedOutTooltipCallback);
+                }
+            }
+            
+            public new static InteractionDefinition Singleton = new Definition();
+
+            public override bool Run()
+            {
+                while (true)
+                {
+                    if (!ServiceUtils.TryUIGetSelectedServiceProfiles(out var profiles, ServiceUtils.ServiceProfiles.ToArray(), Localization.LocalizeString(LocalizationKey + ":Name"), 1))
+                    {
+                        return true;
+                    }
+                    var entryKey = typeof(ObjectPickerDialog).GetLocalizationKey().Replace(nameof(ObjectPickerDialog), "CloneServiceProfileDialog");
+                    var name = StringInputDialog.Show(Localization.LocalizeString(entryKey + ":Title"), Localization.LocalizeString(entryKey + ":Prompt"), profiles[0].Name + "_" + DownloadContent.GenerateGUID(), -1, ThumbnailKey.kInvalidThumbnailKey, new Vector2(-1f, -1f), StringInputDialog.Validation.None, false, ModalDialog.PauseMode.PauseSimulator, false, true);
+                    if (name == null)
+                    {
+                        continue;
+                    }
+                    if (profiles[0].TryUICloneServiceProfile(name, out var profile))
+                    {
+                        profile.AddServiceToSaveGame();
+                        foreach (var outfitAssignment in new List<OutfitAssignmentUtils.OutfitAssignment>(OutfitAssignmentUtils.OutfitAssignments))
+                        {
+                            if (outfitAssignment.ServiceName == profiles[0].Name)
+                            {
+                                var specialOutfitKey = outfitAssignment.SpecialOutfitKey.Replace(profiles[0].Name, profile.Name);
+                                OutfitAssignmentUtils.OutfitAssignments.Add(new OutfitAssignmentUtils.OutfitAssignment(outfitAssignment.SimDescription, specialOutfitKey, profile));
+                                OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey] = new OutfitAssignmentUtils.AssignedOutfit(OutfitAssignmentUtils.AssignedOutfits[outfitAssignment.SpecialOutfitKey]);
+                                if (SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.TryGetValue(outfitAssignment.SpecialOutfitKey, out var sourceOutfitHairData))
+                                {
+                                    var destinationOutfitHairData = SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState[specialOutfitKey] = new SimHairGrowth.OutfitHairData(0uL, ResourceKey.kInvalidResourceKey, OutfitCategories.None, 0);
+                                    foreach (var hairGrowthState in sourceOutfitHairData.PreferredHairstylesByGrowthState.Keys)
+                                    {
+                                        destinationOutfitHairData.PreferredHairstylesByGrowthState[hairGrowthState] = sourceOutfitHairData.PreferredHairstylesByGrowthState[hairGrowthState];
+                                        destinationOutfitHairData.PreferredHatPresetsByGrowthState[hairGrowthState] = sourceOutfitHairData.PreferredHatPresetsByGrowthState[hairGrowthState];
+                                    }
+                                }
+
+                            }
+                        }
+                        OutfitAssignmentUtils.IndexOutfitAssignments();
+                    }
+                    return true;
+                }
+            }
+        }
+        
         public class EditServiceUniform : EditServiceUniform_Original
         {
             [DoesntRequireTuning]
             public new class Definition : ImmediateInteractionDefinition<Sim, GameObject, EditServiceUniform>
             {
+                private readonly EditServiceUniform_Original.Definition mBaseDefinition = new EditServiceUniform_Original.Definition();
+                
                 public override string GetInteractionName(Sim actor, GameObject target, InteractionObjectPair iop)
                 {
-                    return Localization.LocalizeString(actor.IsFemale, LocalizationKey + ":Name");
+                    return mBaseDefinition.GetInteractionName(actor, target, iop);
                 }
 
                 public override string[] GetPath(bool isFemale)
                 {
-                    return new[]
-                    {
-                        Localization.LocalizeString(isFemale, LocalizationKey + ":Path")
-                    };
+                    return mBaseDefinition.GetPath(isFemale);
                 }
 
                 public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
                 {
-                    return !isAutonomous && ServiceUtils.ServiceProfiles.Exists(x => !x.IsImmutable);
+                    return mBaseDefinition.Test(actor, target, isAutonomous, ref greyedOutTooltipCallback);
                 }
             }
 
@@ -285,6 +357,143 @@ namespace Destrospean.Utils.HairTrouble
                 }
             }
         }
+        
+        public class ResetServiceUniform : ResetServiceUniform_Original
+        {
+            [DoesntRequireTuning]
+            public new class Definition : ImmediateInteractionDefinition<Sim, GameObject, ResetServiceUniform>
+            {
+                private readonly ResetServiceUniform_Original.Definition mBaseDefinition = new ResetServiceUniform_Original.Definition();
+                
+                public override string GetInteractionName(Sim actor, GameObject target, InteractionObjectPair iop)
+                {
+                    return mBaseDefinition.GetInteractionName(actor, target, iop);
+                }
+
+                public override string[] GetPath(bool isFemale)
+                {
+                    return mBaseDefinition.GetPath(isFemale);
+                }
+
+                public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
+                {
+                    return mBaseDefinition.Test(actor, target, isAutonomous, ref greyedOutTooltipCallback);
+                }
+            }
+            
+            public new static InteractionDefinition Singleton = new Definition();
+
+            public override bool Run()
+            {
+                return !DebugUtils.TryDisplayScriptError(() =>
+                    {
+                        while (true)
+                        {
+                            if (ServiceUtils.TryUIGetSelectedServiceProfiles(out var profiles, ServiceUtils.ServiceProfiles.FindAll(x => !x.IsImmutable && OutfitAssignmentUtils.OutfitAssignments.Exists(y => y.ServiceName == x.Name && (y.SimDescription == null || y.SimDescription == Actor.SimDescription))).ToArray(), Localization.LocalizeString(LocalizationKey + ":Name"), 1))
+                            {
+                                var entryKey = typeof(ObjectPickerDialog).GetLocalizationKey().Replace(nameof(ObjectPickerDialog), "ServiceOutfitDemographicDialog");
+                                var ageGenders = new List<CASAgeGenderFlags[]>();
+                                foreach (var outfitAssignment in OutfitAssignmentUtils.OutfitAssignments)
+                                {
+                                    if (Array.Exists(profiles, x => x.Name == outfitAssignment.ServiceName))
+                                    {
+                                        var ageGenderPrefix = outfitAssignment.SpecialOutfitKey.Substring(OutfitAssignmentUtils.OutfitAssignmentGlobalPrefix.Length, 2);
+                                        var tempAge = CASAgeGenderFlags.None;
+                                        switch (ageGenderPrefix[0])
+                                        {
+                                            case 'a':
+                                                tempAge = CASAgeGenderFlags.Adult;
+                                                break;
+                                            case 'b':
+                                                tempAge = CASAgeGenderFlags.Baby;
+                                                break;
+                                            case 'c':
+                                                tempAge = CASAgeGenderFlags.Child;
+                                                break;
+                                            case 'e':
+                                                tempAge = CASAgeGenderFlags.Elder;
+                                                break;
+                                            case 'p':
+                                                tempAge = CASAgeGenderFlags.Toddler;
+                                                break;
+                                            case 't':
+                                                tempAge = CASAgeGenderFlags.Teen;
+                                                break;
+                                            case 'y':
+                                                tempAge = CASAgeGenderFlags.YoungAdult;
+                                                break;
+                                        }
+                                        var tempGender = CASAgeGenderFlags.None;
+                                        switch (ageGenderPrefix[1])
+                                        {
+                                            case 'f':
+                                                tempGender = CASAgeGenderFlags.Female;
+                                                break;
+                                            case 'm':
+                                                tempGender = CASAgeGenderFlags.Male;
+                                                break;
+                                        }
+                                        ageGenders.Add(new[]
+                                            {
+                                                tempAge,
+                                                tempGender
+                                            });
+                                    }
+                                }
+                                var age = CASAgeGenderFlags.None;
+                                foreach (var ageGender in ageGenders)
+                                {
+                                    age |= ageGender[0];
+                                }
+                                var gender = CASAgeGenderFlags.None;
+                                foreach (var ageGender in ageGenders)
+                                {
+                                    if ((age & ageGender[0]) == ageGender[0])
+                                    {
+                                        gender |= ageGender[1];
+                                    }
+                                }
+                                sbyte step = 0;
+                                while (true)
+                                {
+                                    if (step == 0)
+                                    {
+                                        if (!CASAgeGenderFlagListDialog.ShowCASAgeGenderFlagListDialog(out age, CASAgeGenderFlags.None, age, Localization.LocalizeString(entryKey + "/Titles:Age"), entryKey, false))
+                                        {
+                                            step--;
+                                            continue;
+                                        }
+                                        step++;
+                                    }
+                                    if (step == 1)
+                                    {
+                                        if (!CASAgeGenderFlagListDialog.ShowCASAgeGenderFlagListDialog(out gender, CASAgeGenderFlags.None, gender, Localization.LocalizeString(entryKey + "/Titles:Gender"), entryKey, false))
+                                        {
+                                            step--;
+                                            continue;
+                                        }
+                                        step++;
+                                    }
+                                    break;
+                                }
+                                if (step == -1)
+                                {
+                                    continue;
+                                }
+                                foreach (var profile in profiles)
+                                {
+                                    var specialOutfitKey = (age | gender).GetGlobalAssignedOutfitPrefix() + profile.Name;
+                                    OutfitAssignmentUtils.AssignedOutfits.Remove(specialOutfitKey);
+                                    OutfitAssignmentUtils.OutfitAssignments.RemoveAll(x => x.SimDescription == null && x.SpecialOutfitKey == specialOutfitKey);
+                                    OutfitAssignmentUtils.IndexOutfitAssignments();
+                                    SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.Remove(specialOutfitKey);
+                                }
+                            }
+                            break;
+                        }
+                    });
+            }
+        }
 
         public static bool AddAssignedOutfit(this SimDescription simDescription, OutfitAssignmentUtils.AssignedOutfit assignedOutfit, string specialOutfitKey)
         {
@@ -360,8 +569,13 @@ namespace Destrospean.Utils.HairTrouble
                     typeof(string)
                 }), typeof(ExpandedHouseholdStaffIntegration).GetMethod(nameof(AddAssignedOutfit)));
             FileUtils_Original.Singleton = new FileUtils();
-            LoadSaveManager.ObjectGroupsPreLoad += () => EditServiceUniform_Original.Singleton = EditServiceUniform.Singleton;
-            ServiceUtils.ServiceProfileRemoved += () =>
+            LoadSaveManager.ObjectGroupsPreLoad += () =>
+                {
+                    CloneServiceProfile_Original.Singleton = CloneServiceProfile.Singleton;
+                    EditServiceUniform_Original.Singleton = EditServiceUniform.Singleton;
+                    ResetServiceUniform_Original.Singleton = ResetServiceUniform.Singleton;
+                };
+            ServiceUtils.ServiceProfileRemoved += _ =>
                 {
                     foreach (var specialOutfitKey in new List<string>(SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.Keys))
                     {

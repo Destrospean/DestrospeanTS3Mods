@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Destrospean.Delegates;
 using Destrospean.Enums;
 using Destrospean.Enums.ExpandedHouseholdStaff;
 using Destrospean.ExpandedHouseholdStaff.Interactions;
@@ -969,7 +968,9 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
 
         public static Dictionary<Type, CommodityKind> ServiceMotives = new Dictionary<Type, CommodityKind>();
         
-        public static event Action ServiceProfileRemoved;
+        public delegate void ServiceProfileDelegate(IServiceProfile profile);
+
+        public static event ServiceProfileDelegate ServiceProfileRemoved;
         
         [PersistableStatic(true)]
         public static List<IServiceProfile> ServiceProfiles = new List<IServiceProfile>();
@@ -1133,7 +1134,16 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
                 CustomService.Deinit(profile);
                 CustomInstances.Remove(name);
                 ServiceProfiles.Remove(profile);
-                ServiceProfileRemoved?.Invoke();
+                foreach (var outfitAssignment in new List<OutfitAssignmentUtils.OutfitAssignment>(OutfitAssignmentUtils.OutfitAssignments))
+                {
+                    if (outfitAssignment.ServiceName == profile.Name)
+                    {
+                        OutfitAssignmentUtils.OutfitAssignments.Remove(outfitAssignment);
+                        OutfitAssignmentUtils.AssignedOutfits.Remove(outfitAssignment.SpecialOutfitKey);
+                    }
+                }
+                OutfitAssignmentUtils.IndexOutfitAssignments();
+                ServiceProfileRemoved?.Invoke(profile);
             }
         }
 
@@ -1335,7 +1345,7 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
                     Localization.LocalizeString(entryKey + "/Prompts:SetInstanceName"),
                     Localization.LocalizeString(entryKey + "/Prompts:SetGroup"),
                     Localization.LocalizeString(entryKey + "/Prompts:SetCount")
-                }, results, int.MaxValue, new Vector2(-1, -1), ThreeStringInputDialog.Validation.None, ModalDialog.PauseMode.PauseSimulator, false);
+                }, results, int.MaxValue, new Vector2(-1f, -1f), ThreeStringInputDialog.Validation.None, ModalDialog.PauseMode.PauseSimulator, false);
             if (results == null || Array.Exists(results, string.IsNullOrEmpty) || !uint.TryParse(results[1].Replace("0x", ""), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var groupId) || !int.TryParse(results[2], out var count))
             {
                 return false;
@@ -1468,7 +1478,7 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
                 {
                     CommonUtils.RemoveEnumValue<CommodityKind>(serviceMotiveName);
                 }
-                name = StringInputDialog.Show(Localization.LocalizeString(entryKey + ":Title"), Localization.LocalizeString(entryKey + "/Prompts:Name"), name, -1, ThumbnailKey.kInvalidThumbnailKey, new Vector2(-1, -1), StringInputDialog.Validation.None, false, ModalDialog.PauseMode.PauseSimulator, false, true);
+                name = StringInputDialog.Show(Localization.LocalizeString(entryKey + ":Title"), Localization.LocalizeString(entryKey + "/Prompts:Name"), name, -1, ThumbnailKey.kInvalidThumbnailKey, new Vector2(-1f, -1f), StringInputDialog.Validation.None, false, ModalDialog.PauseMode.PauseSimulator, false, true);
                 if (name == null)
                 {
                     return false;
@@ -1556,7 +1566,7 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
                 // The following code sets the display name of the service.
                 if (step == 0)
                 {
-                    var tempTitle = StringInputDialog.Show(Localization.LocalizeString(entryKey + "EditServiceProfileDialog:Title"), Localization.LocalizeString(entryKey + "EditServiceProfileDialog:Prompt"), title, -1, ThumbnailKey.kInvalidThumbnailKey, new Vector2(-1, -1), StringInputDialog.Validation.None, false, ModalDialog.PauseMode.PauseSimulator, false, true);
+                    var tempTitle = StringInputDialog.Show(Localization.LocalizeString(entryKey + "EditServiceProfileDialog:Title"), Localization.LocalizeString(entryKey + "EditServiceProfileDialog:Prompt"), title, -1, ThumbnailKey.kInvalidThumbnailKey, new Vector2(-1f, -1f), StringInputDialog.Validation.None, false, ModalDialog.PauseMode.PauseSimulator, false, true);
                     if (tempTitle == "")
                     {
                         SimpleMessageDialog.Show(Localization.LocalizeString(entryKey + "EditServiceProfileDialog:TitleChangeFailed"), Localization.LocalizeString(entryKey + "CreateServiceProfileDialog:TitleEmpty"));
@@ -1942,15 +1952,6 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
                 foreach (var profile in new List<IServiceProfile>(selectedProfiles))
                 {
                     profile.RemoveServiceFromSaveGame();
-                    foreach (var outfitAssignment in new List<OutfitAssignmentUtils.OutfitAssignment>(OutfitAssignmentUtils.OutfitAssignments))
-                    {
-                        if (outfitAssignment.ServiceName == profile.Name)
-                        {
-                            OutfitAssignmentUtils.OutfitAssignments.Remove(outfitAssignment);
-                            OutfitAssignmentUtils.AssignedOutfits.Remove(outfitAssignment.SpecialOutfitKey);
-                        }
-                    }
-                    OutfitAssignmentUtils.IndexOutfitAssignments();
                 }
                 return true;
             }
@@ -1969,7 +1970,7 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
                     Localization.LocalizeString(entryKey + "/Prompts:SetDelayBeforeArriving"),
                     Localization.LocalizeString(entryKey + "/Prompts:SetDelayBeforeLeaving"),
                     Localization.LocalizeString(entryKey + "/Prompts:SetExtraWaitTimeAfterSocializing")
-                }, delaysAsStrings, int.MaxValue, new Vector2(-1, -1), ThreeStringInputDialog.Validation.None, ModalDialog.PauseMode.PauseSimulator, false);
+                }, delaysAsStrings, int.MaxValue, new Vector2(-1f, -1f), ThreeStringInputDialog.Validation.None, ModalDialog.PauseMode.PauseSimulator, false);
             return delaysAsStrings != null && !Array.Exists(delaysAsStrings, string.IsNullOrEmpty);
         }
 
@@ -1985,7 +1986,7 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
                     Localization.LocalizeString(entryKey + "/Prompts:SetRequestedMessage"),
                     Localization.LocalizeString(entryKey + "/Prompts:SetCancelledMessage"),
                     Localization.LocalizeString(entryKey + "/Prompts:SetCancelledWhileActiveMessage")
-                }, messages, int.MaxValue, new Vector2(-1, -1), ThreeStringInputDialog.Validation.None, ModalDialog.PauseMode.PauseSimulator, false);
+                }, messages, int.MaxValue, new Vector2(-1f, -1f), ThreeStringInputDialog.Validation.None, ModalDialog.PauseMode.PauseSimulator, false);
             return messages != null && !Array.Exists(messages, string.IsNullOrEmpty);
         }
     }

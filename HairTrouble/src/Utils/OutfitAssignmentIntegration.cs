@@ -247,7 +247,7 @@ namespace Destrospean.Utils.HairTrouble
                             }
                             if (SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.TryGetValue(sourceSpecialOutfitKey, out var sourceOutfitHairData))
                             {
-                                var destinationOutfitHairData = new SimHairGrowth.OutfitHairData(targetSim?.SimDescription?.SimDescriptionId ?? 0uL, ResourceKey.kInvalidResourceKey, OutfitCategories.None, 0);
+                                var destinationOutfitHairData = SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState[destinationSpecialOutfitKey] = new SimHairGrowth.OutfitHairData(targetSim?.SimDescription?.SimDescriptionId ?? 0uL, ResourceKey.kInvalidResourceKey, OutfitCategories.None, 0);
                                 foreach (var hairGrowthState in sourceOutfitHairData.PreferredHairstylesByGrowthState.Keys)
                                 {
                                     destinationOutfitHairData.PreferredHairstylesByGrowthState[hairGrowthState] = sourceOutfitHairData.PreferredHairstylesByGrowthState[hairGrowthState];
@@ -333,7 +333,7 @@ namespace Destrospean.Utils.HairTrouble
                             }
                             if (SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.TryGetValue(sourceSpecialOutfitKey, out var sourceOutfitHairData))
                             {
-                                var destinationOutfitHairData = new SimHairGrowth.OutfitHairData(destinationSimDescription.SimDescriptionId, ResourceKey.kInvalidResourceKey, OutfitCategories.None, 0);
+                                var destinationOutfitHairData = SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState[destinationSpecialOutfitKey] = new SimHairGrowth.OutfitHairData(destinationSimDescription.SimDescriptionId, ResourceKey.kInvalidResourceKey, OutfitCategories.None, 0);
                                 foreach (var hairGrowthState in sourceOutfitHairData.PreferredHairstylesByGrowthState.Keys)
                                 {
                                     destinationOutfitHairData.PreferredHairstylesByGrowthState[hairGrowthState] = sourceOutfitHairData.PreferredHairstylesByGrowthState[hairGrowthState];
@@ -710,6 +710,7 @@ namespace Destrospean.Utils.HairTrouble
                     EditAssignedOutfit_Original.SimSingleton = EditAssignedOutfit.SimSingleton;
                     EditAssignedOutfit_Original.Singleton = EditAssignedOutfit.Singleton;
                 };
+            OutfitAssignmentUtils.OutfitUnassigned += outfitAssignment => SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.Remove(outfitAssignment.SpecialOutfitKey);
         }
     }
 }

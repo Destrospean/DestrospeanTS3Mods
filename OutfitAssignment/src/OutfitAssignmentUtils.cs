@@ -117,11 +117,15 @@ namespace Destrospean.OutfitAssignment
 
         public const string OutfitAssignmentCategoryPrefix = "OutfitAssignment_Category_";
 
+        public delegate void OutfitAssignmentDelegate(OutfitAssignment outfitAssignment);
+        
         public const string OutfitAssignmentGlobalPrefix = "OutfitAssignment_Global_";
-
+        
         [PersistableStatic(true)]
         public static List<OutfitAssignment> OutfitAssignments = new List<OutfitAssignment>();
 
+        public static event OutfitAssignmentDelegate OutfitUnassigned;
+        
         public static readonly BodyTypes[] OverridableBodyTypes;
 
         [PersistableStatic(true)]
@@ -407,6 +411,7 @@ namespace Destrospean.OutfitAssignment
             {
                 OutfitAssignments.Remove(outfitAssignment);
                 IndexOutfitAssignments();
+                OutfitUnassigned?.Invoke(outfitAssignment);
             }
         }
 
@@ -416,6 +421,7 @@ namespace Destrospean.OutfitAssignment
             {
                 OutfitAssignments.Remove(outfitAssignment);
                 IndexOutfitAssignments();
+                OutfitUnassigned?.Invoke(outfitAssignment);
             }
         }
     }
