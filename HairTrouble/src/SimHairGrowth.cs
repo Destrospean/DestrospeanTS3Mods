@@ -48,10 +48,8 @@ namespace Destrospean.HairTrouble
             
             public int Index;
             
-            public Dictionary<BodyTypes, CASPart> OtherParts = new Dictionary<BodyTypes, CASPart>();
+            public List<object[]> OtherPartsAndPresets = new List<object[]>();
             
-            public Dictionary<BodyTypes, string> OtherPresets = new Dictionary<BodyTypes, string>();
-
             public ResourceKey OutfitKey
             {
                 get => mOutfitKey;
@@ -86,42 +84,23 @@ namespace Destrospean.HairTrouble
             
             public bool OtherPartsMatch(SimOutfit outfit)
             {
-                var components = 2uL;
-                foreach (var bodyType in OtherParts.Keys)
-                {
-                    components |= 1uL << (int)bodyType;
-                }
-                if (components != outfit.GetPartsAsFlags())
-                {
-                    return false;
-                }
-                foreach (var part in outfit.Parts)
-                {
-                    if (part.BodyType == BodyTypes.Hair || !OtherParts.TryGetValue(part.BodyType, out var otherPart) || !OtherPresets.TryGetValue(part.BodyType, out var otherPreset))
-                    {
-                        continue;
-                    }
-                    if (otherPart.Key != part.Key || otherPreset != outfit.GetPartPreset(part.Key))
-                    {
-                        return false;
-                    }
-                }
-                return true;
+                return !Array.Exists(outfit.Parts, x => x.BodyType != BodyTypes.Hair && !OtherPartsAndPresets.Exists(y => x.Key == (ResourceKey)y[0] && outfit.GetPartPreset(x.Key) == (string)y[1]));
             }
 
             public void SetOtherParts(ResourceKey outfitKey)
             {
-                OtherParts.Clear();
-                OtherPresets.Clear();
+                OtherPartsAndPresets.Clear();
                 var outfit = new SimOutfit(outfitKey);
                 foreach (var part in outfit.Parts)
                 {
-                    if (part.BodyType == BodyTypes.Hair)
+                    if (part.BodyType != BodyTypes.Hair)
                     {
-                        continue;
+                        OtherPartsAndPresets.Add(new object[]
+                            {
+                                part.Key,
+                                outfit.GetPartPreset(part.Key)
+                            });
                     }
-                    OtherParts[part.BodyType] = part;
-                    OtherPresets[part.BodyType] = outfit.GetPartPreset(part.Key);
                 }
             }
         }
