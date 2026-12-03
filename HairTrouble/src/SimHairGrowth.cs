@@ -45,19 +45,13 @@ namespace Destrospean.HairTrouble
                     }
                 }
             }
-            
+
             public int Index;
-            
-            public List<object[]> OtherPartsAndPresets = new List<object[]>();
             
             public ResourceKey OutfitKey
             {
                 get => mOutfitKey;
-                set
-                {
-                    mOutfitKey = value;
-                    SetOtherParts(mOutfitKey);
-                }
+                set => mOutfitKey = value;
             }
 
             public Dictionary<HairGrowthStates, CASPart> PreferredHairstylesByGrowthState = new Dictionary<HairGrowthStates, CASPart>();
@@ -65,6 +59,8 @@ namespace Destrospean.HairTrouble
             public Dictionary<HairGrowthStates, string> PreferredHatPresetsByGrowthState = new Dictionary<HairGrowthStates, string>();
             
             public ulong SimDescriptionId;
+            
+            public uint SpecialOutfitKey;
             
             public OutfitHairData()
             {
@@ -80,27 +76,9 @@ namespace Destrospean.HairTrouble
                 Index = index;
                 OutfitKey = outfitKey;
                 SimDescriptionId = simDescriptionId;
-            }
-            
-            public bool OtherPartsMatch(SimOutfit outfit)
-            {
-                return Array.TrueForAll(outfit.Parts, x => x.BodyType == BodyTypes.Hair || OtherPartsAndPresets.Exists(y => x.Key == (ResourceKey)y[0] && outfit.GetPartPreset(x.Key) == (string)y[1]));
-            }
-
-            public void SetOtherParts(ResourceKey outfitKey)
-            {
-                OtherPartsAndPresets.Clear();
-                var outfit = new SimOutfit(outfitKey);
-                foreach (var part in outfit.Parts)
+                if (category == OutfitCategories.Special)
                 {
-                    if (part.BodyType != BodyTypes.Hair)
-                    {
-                        OtherPartsAndPresets.Add(new object[]
-                            {
-                                part.Key,
-                                outfit.GetPartPreset(part.Key)
-                            });
-                    }
+                    SpecialOutfitKey = SimDescription.Find(simDescriptionId)?.GetSpecialOutfitKeyForIndex(index) ?? 0u;
                 }
             }
         }
@@ -114,6 +92,8 @@ namespace Destrospean.HairTrouble
         
         [PersistableStatic(true)]
         public static Dictionary<ulong, HairGrowthStates> HairGrowthStates = new Dictionary<ulong, HairGrowthStates>();
+        
+        public static List<OutfitHairData> OutfitsRemoved = new List<OutfitHairData>();
         
         [PersistableStatic(true)]
         public static Dictionary<ulong, HairGrowthStates> PreferredHairGrowthStates = new Dictionary<ulong, HairGrowthStates>();
@@ -139,7 +119,7 @@ namespace Destrospean.HairTrouble
                 outfitHairDataList = PreferredHairstylesByOutfitAndGrowthState[simDescription.SimDescriptionId] = new List<OutfitHairData>();
             }
             var oldOutfit = simDescription.GetOutfit(outfitCategory, outfitIndex);
-            var index = outfitHairDataList.FindIndex(x => x.Category == outfitCategory && x.Index == outfitIndex);
+            var index = outfitCategory == OutfitCategories.Special ? outfitHairDataList.FindIndex(x => x.Category == outfitCategory && x.SpecialOutfitKey == simDescription.GetSpecialOutfitKeyForIndex(outfitIndex)) : outfitHairDataList.FindIndex(x => x.Category == outfitCategory && x.Index == outfitIndex);
             if (index == -1)
             {
                 index = outfitHairDataList.Count;
@@ -204,7 +184,7 @@ namespace Destrospean.HairTrouble
 
         public static HairGrowthStates GetHairGrowthState(this SimDescription simDescription)
         {
-            if (simDescription.TryGetHairGrowthState(out var hairGrowthState))
+            if (simDescription.TryGetHairGrowthState(out var hairGrowthState) && hairGrowthState != Enums.HairTrouble.HairGrowthStates.Unknown)
             {
                 return hairGrowthState;
             }

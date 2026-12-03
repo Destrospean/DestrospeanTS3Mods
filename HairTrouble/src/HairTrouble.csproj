@@ -168,6 +168,11 @@
       <Aliases>NRaasMasterController</Aliases>
       <Private>False</Private>
     </Reference>
+    <Reference Include="NRaasMasterControllerCheats">
+      <HintPath>..\..\libs\NRaasMasterControllerCheats.dll</HintPath>
+      <Aliases>NRaasMasterControllerCheats</Aliases>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="NRaasTagger">
       <HintPath>..\..\libs\NRaasTagger.dll</HintPath>
       <Aliases>NRaasTagger</Aliases>

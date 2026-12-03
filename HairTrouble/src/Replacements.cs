@@ -1,8 +1,11 @@
 ﻿extern alias NRaasMasterController;
+extern alias NRaasMasterControllerCheats;
 using System;
 using System.Collections.Generic;
 using Destrospean.Enums.HairTrouble;
 using NRaasMasterController::NRaas;
+using NRaasMasterController::NRaas.CommonSpace.Helpers;
+using NRaasMasterController::NRaas.CommonSpace.Selection;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Destrospean.HairTrouble;
@@ -12,11 +15,123 @@ using Sims3.SimIFace.CAS;
 using Sims3.UI;
 using Sims3.UI.CAS;
 using Sims3.UI.Store;
+using RemoveOutfit_Original = NRaasMasterControllerCheats::NRaas.MasterControllerSpace.Sims.Basic.RemoveOutfit;
 
 namespace Destrospean.HairTrouble
 {
     public class Replacements
     {
+        public class RemoveOutfit : RemoveOutfit_Original
+        {
+            protected override bool Run(SimDescription simDescription, bool singleSelection)
+            {
+                if (!ApplyAll)
+                {
+                    var categories = new List<OutfitCategories>();
+                    foreach (OutfitCategories category in Enum.GetValues(typeof(OutfitCategories)))
+                    {
+                        if (category != OutfitCategories.Special)
+                        {
+                            categories.Add(category);
+                        }
+                    }
+                    var results = new CommonSelection<Item>(Name, simDescription.FullName, GetOptions(simDescription, categories)).SelectMultiple();
+                    if (results == null || results.Count == 0)
+                    {
+                        return false;
+                    }
+                    mOutfits.Clear();
+                    mOutfits.AddRange(results);
+                }
+                var key = new CASParts.Key(simDescription.CreatedSim);
+                for (var i = mOutfits.Count - 1; i > -1; i--)
+                {
+                    if (Equals(mOutfits[i].Value, key))
+                    {
+                        continue;
+                    }
+                    simDescription.RemoveOutfit(mOutfits[i].Category, mOutfits[i].Index, true);
+                    var outfitHairDataList = SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[simDescription.SimDescriptionId].FindAll(x => x.Category == mOutfits[i].Category && x.Index == mOutfits[i].Index);
+                    if (outfitHairDataList.Count < 1)
+                    {
+                        continue;
+                    }
+                    SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[simDescription.SimDescriptionId].Remove(outfitHairDataList[0]);
+                    foreach (var outfitHairData in SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[simDescription.SimDescriptionId])
+                    {
+                        if (outfitHairData.Category == mOutfits[i].Category && outfitHairData.Index > mOutfits[i].Index)
+                        {
+                            outfitHairData.Index--;
+                        }
+                    }
+                }
+                return true;
+            }
+        }
+        
+        public class RemoveOutfitStep : CASLogic.RemoveOutfitStep
+        {
+            public RemoveOutfitStep(OutfitCategories category, int index) : base(category, index)
+            {
+            }
+
+            public override void Apply()
+            {
+                var singleton = CASLogic.GetSingleton();
+                if (mFirstTime)
+                {
+                    mFirstTime = false;
+                    mOldOutfit = singleton.GetCurrentOutfit();
+                    mOldIndex = singleton.OutfitIndex;
+                }
+                if (mCategory == singleton.OutfitCategory && mIndex <= mOldIndex)
+                {
+                    singleton.ExecuteSetOutfitIndex(mOldIndex - 1);
+                }
+                if (singleton.CurrentSimDescription is SimDescriptionCore simDescriptionCore)
+                {
+                    var outfitHairDataList = SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[singleton.CurrentSimDescription.SimDescriptionId].FindAll(x => x.Category == mCategory && x.Index == mIndex);
+                    if (outfitHairDataList.Count > 0)
+                    {
+                        SimHairGrowth.OutfitsRemoved.Add(outfitHairDataList[0]);
+                        SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[singleton.CurrentSimDescription.SimDescriptionId].Remove(outfitHairDataList[0]);
+                    }
+                    simDescriptionCore.RemoveOutfit(mCategory, mIndex, false);
+                    singleton.CallRemoveOutfitEvent();
+                    foreach (var outfitHairData in SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[singleton.CurrentSimDescription.SimDescriptionId])
+                    {
+                        if (outfitHairData.Category == mCategory && outfitHairData.Index > mIndex)
+                        {
+                            outfitHairData.Index--;
+                        }
+                    }
+                }
+            }
+
+            public override void Undo()
+            {
+                var singleton = CASLogic.GetSingleton();
+                if (singleton.CurrentSimDescription is SimDescriptionCore simDescriptionCore)
+                {
+                    simDescriptionCore.AddOutfit(mOldOutfit, mCategory, mIndex);
+                    foreach (var outfitHairData in SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[singleton.CurrentSimDescription.SimDescriptionId])
+                    {
+                        if (outfitHairData.Category == mCategory && outfitHairData.Index >= mIndex)
+                        {
+                            outfitHairData.Index++;
+                        }
+                    }
+                    var outfitHairDataList = SimHairGrowth.OutfitsRemoved.FindAll(x => x.Category == mCategory && x.Index == mIndex);
+                    if (outfitHairDataList.Count > 0)
+                    {
+                        SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[singleton.CurrentSimDescription.SimDescriptionId].Add(outfitHairDataList[0]);
+                        SimHairGrowth.OutfitsRemoved.Remove(outfitHairDataList[0]);
+                    }
+                }
+                singleton.ExecuteSetOutfitIndex(mOldIndex);
+            }
+        }
+        
         public static Color[] InheritHairColor(SimBuilder target, SimDescription[] parentSims, Random random)
         {
             var genealogies = new List<Genealogy>();

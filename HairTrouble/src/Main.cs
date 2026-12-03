@@ -1,4 +1,5 @@
 extern alias NRaasMasterController;
+extern alias NRaasMasterControllerCheats;
 using System;
 using System.Collections.Generic;
 using Destrospean.Enums.HairTrouble;
@@ -7,6 +8,8 @@ using Destrospean.Misc;
 using Destrospean.Utils;
 using Destrospean.Utils.HairTrouble;
 using NRaasMasterController::NRaas.MasterControllerSpace.CAS;
+using NRaasMasterControllerCheats::NRaas.MasterControllerSpace.Sims.Basic;
+using Sims3.Gameplay;
 using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.CAS;
@@ -31,10 +34,13 @@ namespace Destrospean.HairTrouble
         
         static Main()
         {
+            CommonUtils.ReplaceMethod<CASLogic.RemoveOutfitStep, Replacements.RemoveOutfitStep>(nameof(Replacements.RemoveOutfitStep.Apply));
+            CommonUtils.ReplaceMethod<CASLogic.RemoveOutfitStep, Replacements.RemoveOutfitStep>(nameof(Replacements.RemoveOutfitStep.Undo));
             CommonUtils.ReplaceMethod<Genetics, Replacements>(nameof(Replacements.InheritHairColor));
             CommonUtils.ReplaceMethod<CASHair, Replacements>(nameof(Replacements.PopulateTypesGrid));
             CommonUtils.ReplaceMethod<Replacements, Sim>(nameof(Replacements.MarkUserDirectedClothingChange_Original), nameof(Replacements.MarkUserDirectedClothingChange));
             CommonUtils.ReplaceMethod<Sim, Replacements>(nameof(Replacements.MarkUserDirectedClothingChange));
+            CommonUtils.ReplaceMethod<RemoveOutfit, Replacements.RemoveOutfit>("Run");
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
                 switch (assembly.GetName().Name)
@@ -77,6 +83,14 @@ namespace Destrospean.HairTrouble
                         AddInteractions(sim);
                         FixUpHairData(sim.SimDescription);
                     }
+                    listeners.Add(EventTracker.AddListener(EventTypeId.kExitInWorldSubState, evt => DebugUtils.TryDisplayScriptError(() =>
+                        {
+                            if (((InWorldSubStateEvent)evt).State is CASModeState)
+                            {
+                                SimHairGrowth.OutfitsRemoved.Clear();
+                            }
+                            return ListenerAction.Keep;
+                        }, out var retVal) ? ListenerAction.Keep : retVal));
                     listeners.Add(EventTracker.AddListener(EventTypeId.kSimDescriptionDisposed, evt => DebugUtils.TryDisplayScriptError(() =>
                         {
                             if (evt is SimDescriptionEvent simDescriptionEvent && SimDescription.GetIMiniSimDescription(simDescriptionEvent.SimDescription.SimDescriptionId) == null)
@@ -165,6 +179,16 @@ namespace Destrospean.HairTrouble
             }
             simDescription.InitOriginalOverallHairColors();
             FixUpOutfitHairData(simDescription);
+            if (SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState.TryGetValue(simDescription.SimDescriptionId, out var outfitHairDataList))
+            {
+                foreach (var outfitHairData in outfitHairDataList)
+                {
+                    if (outfitHairData.Category == OutfitCategories.Special && outfitHairData.SpecialOutfitKey == 0u)
+                    {
+                        outfitHairData.SpecialOutfitKey = simDescription.GetSpecialOutfitKeyForIndex(outfitHairData.Index);
+                    }
+                }
+            }
             var initialHairGrowthState = simDescription.GetHairGrowthState();
             if (!SimHairGrowth.PreferredHairGrowthStates.ContainsKey(simDescription.SimDescriptionId))
             {
@@ -192,32 +216,30 @@ namespace Destrospean.HairTrouble
             }
             foreach (var outfitCategory in simDescription.ListOfCategories)
             {
+                if (outfitCategory == OutfitCategories.Special)
+                {
+                    foreach (var outfitHairData in outfitHairDataList.FindAll(x => x.Category == outfitCategory))
+                    {
+                        var index = simDescription.GetSpecialOutfitIndexFromKey(outfitHairData.SpecialOutfitKey);
+                        if (index == -1)
+                        {
+                            continue;
+                        }
+                        var outfit = simDescription.GetOutfit(outfitCategory, index);
+                        var hairstyle = Array.Find(outfit.Parts, x => x.BodyType == BodyTypes.Hair);
+                        outfitHairData.CurrentHairstyle = hairstyle;
+                        outfitHairData.CurrentHatPreset = outfit.GetPartPreset(hairstyle.Key);
+                        outfitHairData.OutfitKey = outfit.Key;
+                        break;
+                    }
+                    continue;
+                }
                 foreach (var outfitHairData in outfitHairDataList.FindAll(x => x.Category == outfitCategory))
                 {
-                    var outfits = simDescription.GetOutfits(outfitCategory);
-                    var index = Array.FindIndex(outfits.ToArray(), x => x is SimOutfit outfit && outfit.Key == outfitHairData.OutfitKey);
-                    if (index > -1)
-                    {
-                        outfitHairData.Index = index;
-                        outfitHairData.OutfitKey = ((SimOutfit)outfits[index]).Key;
-                        continue;
-                    }
-                    index = Array.FindIndex(outfits.ToArray(), x => x is SimOutfit outfit && outfitHairData.OtherPartsMatch(outfit));
-                    if (index > -1 && !outfitHairDataList.Exists(x => x.OutfitKey == ((SimOutfit)outfits[index]).Key))
-                    {
-                        outfitHairData.Index = index;
-                        outfitHairData.OutfitKey = ((SimOutfit)outfits[index]).Key;
-                        continue;
-                    }
-                    if (simDescription.GetOutfitCount(outfitCategory) < outfitHairDataList.FindAll(x => x.Category == outfitCategory).Count)
-                    {
-                        outfitHairDataList.Remove(outfitHairData);
-                        continue;
-                    }
                     var outfitIndex = 0;
-                    foreach (SimOutfit outfit in outfits)
+                    foreach (SimOutfit outfit in simDescription.GetOutfits(outfitCategory))
                     {
-                        if (outfitIndex == outfitHairData.Index)
+                        if (outfitIndex++ == outfitHairData.Index)
                         {
                             var hairstyle = Array.Find(outfit.Parts, x => x.BodyType == BodyTypes.Hair);
                             outfitHairData.CurrentHairstyle = hairstyle;
@@ -225,7 +247,6 @@ namespace Destrospean.HairTrouble
                             outfitHairData.OutfitKey = outfit.Key;
                             break;
                         }
-                        outfitIndex++;
                     }
                 }
             }
@@ -267,8 +288,7 @@ namespace Destrospean.HairTrouble
 
         public static void OnSimAppearanceChanged(ObjectGuid objectGuid)
         {
-            var casLogic = CASLogic.GetSingleton();
-            if (casLogic != null && !casLogic.mDoneMakingSims)
+            if (GameStates.IsCasState)
             {
                 return;
             }
