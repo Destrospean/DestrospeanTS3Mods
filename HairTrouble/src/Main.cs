@@ -89,6 +89,10 @@ namespace Destrospean.HairTrouble
                         {
                             if (((InWorldSubStateEvent)evt).State is CASModeState)
                             {
+                                foreach (var sim in Queries.GetObjects<Sim>())
+                                {
+                                    FixUpOutfitHairData(sim.SimDescription);
+                                }
                                 SimHairGrowth.OutfitsRemoved.Clear();
                             }
                             return ListenerAction.Keep;
