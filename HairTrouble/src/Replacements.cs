@@ -2,10 +2,12 @@
 extern alias NRaasMasterControllerCheats;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Destrospean.Enums.HairTrouble;
 using NRaasMasterController::NRaas;
 using NRaasMasterController::NRaas.CommonSpace.Helpers;
 using NRaasMasterController::NRaas.CommonSpace.Selection;
+using NRaasMasterController::NRaas.MasterControllerSpace.Sims.Basic;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Destrospean.HairTrouble;
@@ -21,11 +23,16 @@ namespace Destrospean.HairTrouble
 {
     public class Replacements
     {
-        public class RemoveOutfit : RemoveOutfit_Original
+        public class RemoveOutfit
         {
-            protected override bool Run(SimDescription simDescription, bool singleSelection)
+            public bool Run(SimDescription simDescription, bool singleSelection)
             {
-                if (!ApplyAll)
+                var self = (RemoveOutfit_Original)(object)this;
+                if (!(typeof(RemoveOutfit_Original).GetField("mOutfits", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(self) is List<OutfitBase.Item> outfits))
+                {
+                    return false;
+                }
+                if (!(bool)(typeof(RemoveOutfit_Original).GetProperty("ApplyAll", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(self, null) ?? false))
                 {
                     var categories = new List<OutfitCategories>();
                     foreach (OutfitCategories category in Enum.GetValues(typeof(OutfitCategories)))
@@ -35,23 +42,27 @@ namespace Destrospean.HairTrouble
                             categories.Add(category);
                         }
                     }
-                    var results = new CommonSelection<Item>(Name, simDescription.FullName, GetOptions(simDescription, categories)).SelectMultiple();
+                    var results = new CommonSelection<OutfitBase.Item>(self.Name, simDescription.FullName, (List<OutfitBase.Item>)typeof(RemoveOutfit_Original).GetMethod("GetOptions")?.Invoke(self, new object[]
+                        {
+                            simDescription,
+                            categories
+                        })).SelectMultiple();
                     if (results == null || results.Count == 0)
                     {
                         return false;
                     }
-                    mOutfits.Clear();
-                    mOutfits.AddRange(results);
+                    outfits.Clear();
+                    outfits.AddRange(results);
                 }
                 var key = new CASParts.Key(simDescription.CreatedSim);
-                for (var i = mOutfits.Count - 1; i > -1; i--)
+                for (var i = outfits.Count - 1; i > -1; i--)
                 {
-                    if (Equals(mOutfits[i].Value, key))
+                    if (Equals(outfits[i].Value, key))
                     {
                         continue;
                     }
-                    simDescription.RemoveOutfit(mOutfits[i].Category, mOutfits[i].Index, true);
-                    var outfitHairDataList = SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[simDescription.SimDescriptionId].FindAll(x => x.Category == mOutfits[i].Category && x.Index == mOutfits[i].Index);
+                    simDescription.RemoveOutfit(outfits[i].Category, outfits[i].Index, true);
+                    var outfitHairDataList = SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[simDescription.SimDescriptionId].FindAll(x => x.Category == outfits[i].Category && x.Index == outfits[i].Index);
                     if (outfitHairDataList.Count < 1)
                     {
                         continue;
@@ -59,7 +70,7 @@ namespace Destrospean.HairTrouble
                     SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[simDescription.SimDescriptionId].Remove(outfitHairDataList[0]);
                     foreach (var outfitHairData in SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[simDescription.SimDescriptionId])
                     {
-                        if (outfitHairData.Category == mOutfits[i].Category && outfitHairData.Index > mOutfits[i].Index)
+                        if (outfitHairData.Category == outfits[i].Category && outfitHairData.Index > outfits[i].Index)
                         {
                             outfitHairData.Index--;
                         }

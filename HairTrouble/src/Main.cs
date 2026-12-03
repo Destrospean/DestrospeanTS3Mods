@@ -40,7 +40,6 @@ namespace Destrospean.HairTrouble
             CommonUtils.ReplaceMethod<CASHair, Replacements>(nameof(Replacements.PopulateTypesGrid));
             CommonUtils.ReplaceMethod<Replacements, Sim>(nameof(Replacements.MarkUserDirectedClothingChange_Original), nameof(Replacements.MarkUserDirectedClothingChange));
             CommonUtils.ReplaceMethod<Sim, Replacements>(nameof(Replacements.MarkUserDirectedClothingChange));
-            CommonUtils.ReplaceMethod<RemoveOutfit, Replacements.RemoveOutfit>("Run");
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
                 switch (assembly.GetName().Name)
@@ -53,6 +52,9 @@ namespace Destrospean.HairTrouble
                         break;
                     case "NRaasMasterController":
                         IntegrateNRaasMasterController();
+                        break;
+                    case "NRaasMasterControllerCheats":
+                        IntegrateNRaasMasterControllerCheats();
                         break;
                 }
             }
@@ -280,7 +282,12 @@ namespace Destrospean.HairTrouble
             NRaasMasterControllerIntegration.Init();
             CommonUtils.ReplaceMethod<CASHairEx, Replacements>(nameof(Replacements.PopulateTypesGrid));
         }
-        
+
+        public static void IntegrateNRaasMasterControllerCheats()
+        {
+            CommonUtils.ReplaceMethod<RemoveOutfit, Replacements.RemoveOutfit>(nameof(Replacements.RemoveOutfit.Run));
+        }
+
         public static void IntegrateOutfitAssignment()
         {
             OutfitAssignmentIntegration.Init();
