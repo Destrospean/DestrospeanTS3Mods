@@ -84,7 +84,7 @@ namespace Destrospean.HairTrouble
             
             public bool OtherPartsMatch(SimOutfit outfit)
             {
-                return !Array.Exists(outfit.Parts, x => x.BodyType != BodyTypes.Hair && !OtherPartsAndPresets.Exists(y => x.Key == (ResourceKey)y[0] && outfit.GetPartPreset(x.Key) == (string)y[1]));
+                return Array.TrueForAll(outfit.Parts, x => x.BodyType == BodyTypes.Hair || OtherPartsAndPresets.Exists(y => x.Key == (ResourceKey)y[0] && outfit.GetPartPreset(x.Key) == (string)y[1]));
             }
 
             public void SetOtherParts(ResourceKey outfitKey)

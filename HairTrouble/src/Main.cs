@@ -29,8 +29,6 @@ namespace Destrospean.HairTrouble
         [Tunable]
         protected static bool kInstantiator;
         
-        protected static bool sSkipOnSimAppearanceChanged;
-        
         static Main()
         {
             CommonUtils.ReplaceMethod<Genetics, Replacements>(nameof(Replacements.InheritHairColor));
@@ -53,15 +51,6 @@ namespace Destrospean.HairTrouble
                 }
             }
             var listeners = new List<EventListener>();
-            var editSpecialOutfit = OutfitExtensions.EditSpecialOutfit;
-            OutfitExtensions.EditSpecialOutfit = (sim, specialOutfitKey) =>
-                {
-                    sSkipOnSimAppearanceChanged = true;
-                    var retVal = editSpecialOutfit(sim, specialOutfitKey);
-                    sSkipOnSimAppearanceChanged = false;
-                    ((HudModel)Responder.Instance.HudModel).NotifySimChanged(sim.ObjectId);
-                    return retVal;
-                };
             World.OnObjectPlacedInLotEventHandler += (sender, e) => DebugUtils.TryDisplayScriptError(() =>
                 {
                     if (e is World.OnObjectPlacedInLotEventArgs onObjectPlacedInLotEventArgs)
@@ -207,8 +196,14 @@ namespace Destrospean.HairTrouble
                 {
                     var outfits = simDescription.GetOutfits(outfitCategory);
                     var index = Array.FindIndex(outfits.ToArray(), x => x is SimOutfit outfit && outfit.Key == outfitHairData.OutfitKey);
-                    index = index == -1 ? Array.FindIndex(outfits.ToArray(), x => x is SimOutfit outfit && outfitHairData.OtherPartsMatch(outfit)) : index;
                     if (index > -1)
+                    {
+                        outfitHairData.Index = index;
+                        outfitHairData.OutfitKey = ((SimOutfit)outfits[index]).Key;
+                        continue;
+                    }
+                    index = Array.FindIndex(outfits.ToArray(), x => x is SimOutfit outfit && outfitHairData.OtherPartsMatch(outfit));
+                    if (index > -1 && !outfitHairDataList.Exists(x => x.OutfitKey == ((SimOutfit)outfits[index]).Key))
                     {
                         outfitHairData.Index = index;
                         outfitHairData.OutfitKey = ((SimOutfit)outfits[index]).Key;
@@ -272,7 +267,8 @@ namespace Destrospean.HairTrouble
 
         public static void OnSimAppearanceChanged(ObjectGuid objectGuid)
         {
-            if (sSkipOnSimAppearanceChanged)
+            var casLogic = CASLogic.GetSingleton();
+            if (casLogic != null && !casLogic.mDoneMakingSims)
             {
                 return;
             }
