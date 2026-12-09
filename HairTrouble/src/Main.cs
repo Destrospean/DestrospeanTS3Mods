@@ -172,6 +172,7 @@ namespace Destrospean.HairTrouble
             {
                 return;
             }
+            sim.AddInteraction(ShowOutfitHairData.Singleton, true);
             sim.AddInteraction(ResetOriginalHair.Singleton, true);
             sim.AddInteraction(IncrementHairGrowthState.Singleton, true);
             sim.AddInteraction(DecrementHairGrowthState.Singleton, true);

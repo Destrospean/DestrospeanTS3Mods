@@ -72,6 +72,7 @@
     <Compile Include="Interactions\ExportHairClassificationCollection.cs" />
     <Compile Include="Interactions\ImportHairClassificationCollection.cs" />
     <Compile Include="Interactions\IncrementHairGrowthState.cs" />
+    <Compile Include="Interactions\ShowOutfitHairData.cs" />
     <Compile Include="Interactions\RemoveHairDye.cs" />
     <Compile Include="Interactions\ResetOriginalHair.cs" />
     <Compile Include="Interactions\StyleOwnHair.cs" />

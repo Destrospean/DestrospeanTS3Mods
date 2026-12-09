@@ -81,6 +81,39 @@ namespace Destrospean.HairTrouble
                     SpecialOutfitKey = SimDescription.Find(simDescriptionId)?.GetSpecialOutfitKeyForIndex(index) ?? 0u;
                 }
             }
+
+            public override string ToString()
+            {
+                var text = "";
+                var simDescription = SimDescription.Find(SimDescriptionId);
+                text += "Sim Description ID: " + SimDescriptionId;
+                if (simDescription != null)
+                {
+                    text += "\nSim Full Name: " + simDescription;
+                }
+                if (SpecialOutfitKey == 0u)
+                {
+                    text += "\nOutfit Category: " + Category;
+                    text += "\nOutfit Index: " + Index;
+                }
+                else
+                {
+                    text += "\nSpecial Outfit Key: " + SpecialOutfitKey;
+                }
+                text += "\nPreferred Hairstyles:";
+                var entries = new List<KeyValuePair<HairGrowthStates, CASPart>>();
+                foreach (var entry in PreferredHairstylesByGrowthState)
+                {
+                    entries.Add(entry);
+                }
+                entries.Sort((a, b) => a.Key.CompareTo(b.Key));
+                var entryKey = typeof(ObjectPickerDialog).GetLocalizationKey().Replace(nameof(ObjectPickerDialog), "HairGrowthStateMapDialog/Options/HairGrowthState:");
+                foreach (var entry in entries)
+                {
+                    text += "\n  " + Localization.LocalizeString(entryKey + entry.Key) + ": " + entry.Value.Key;
+                }
+                return text;
+            }
         }
 
         [PersistableStatic(true)]
@@ -216,7 +249,7 @@ namespace Destrospean.HairTrouble
                 if (hairClassification.Value == hairGrowthState)
                 {
                     var hairstyle = new CASPart(S3PIResourceUtils.FromS3PIFormatKeyString(hairClassification.Key));
-                    if (hairstyle.Key != ResourceKey.kInvalidResourceKey && (hairstyle.Age & ageGenderSpecies) != CASAgeGenderFlags.None && (hairstyle.Gender & ageGenderSpecies) != CASAgeGenderFlags.None && (hairstyle.Species & ageGenderSpecies) != CASAgeGenderFlags.None && (hairstyle.CategoryFlags & (uint)outfitCategory) != 0u /*&& (hairstyle.CategoryFlags & (uint)OutfitCategoriesExtended.ValidForRandom) != 0*/ && (allowHats || (hairstyle.CategoryFlags & (uint)OutfitCategoriesExtended.IsHat) == 0u) && (hairstyle.CategoryFlags & (uint)OutfitCategoriesExtended.IsHiddenInCAS) == 0u)
+                    if (hairstyle.Key != ResourceKey.kInvalidResourceKey && (hairstyle.Age & ageGenderSpecies) != CASAgeGenderFlags.None && (hairstyle.Gender & ageGenderSpecies) != CASAgeGenderFlags.None && (hairstyle.Species & ageGenderSpecies) != CASAgeGenderFlags.None && (hairstyle.CategoryFlags & (uint)outfitCategory) != 0u /*&& (hairstyle.CategoryFlags & (uint)OutfitCategoriesExtended.ValidForRandom) != 0u*/ && (allowHats || (hairstyle.CategoryFlags & (uint)OutfitCategoriesExtended.IsHat) == 0u) && (hairstyle.CategoryFlags & (uint)OutfitCategoriesExtended.IsHiddenInCAS) == 0u)
                     {
                         validHairstyles.Add(hairstyle);
                     }

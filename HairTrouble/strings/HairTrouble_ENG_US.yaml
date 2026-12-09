@@ -121,6 +121,8 @@
                 ":Name": "Remove Hair Dye"
             "/ResetOriginalHair":
                 ":Name": "Set Genetic Hair Color to Current"
+            "/ShowOutfitHairData":
+                ":Name": "Show Outfit Hair Data"
             "/StyleOwnHair":
                 ":Path": "Style Hair..."
                 "/Names":
