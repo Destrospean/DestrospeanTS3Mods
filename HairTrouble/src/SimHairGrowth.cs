@@ -84,9 +84,8 @@ namespace Destrospean.HairTrouble
 
             public override string ToString()
             {
-                var text = "";
+                var text = "Sim Description ID: " + SimDescriptionId;
                 var simDescription = SimDescription.Find(SimDescriptionId);
-                text += "Sim Description ID: " + SimDescriptionId;
                 if (simDescription != null)
                 {
                     text += "\nSim Full Name: " + simDescription;
