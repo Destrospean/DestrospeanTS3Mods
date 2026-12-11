@@ -103,12 +103,11 @@ namespace Sims3.Gameplay.Destrospean.ExpandedAlchemy.Register
             var storeItems = new List<StoreItem>();
             foreach (var objectForSale in mObjectsForSale)
             {
-                var limitedQuantityStoreItemWithTooltip = new LimitedQuantityStoreItemWithTooltip(objectForSale.GetLocalizedName(), objectForSale.GetValue(), objectForSale, objectForSale.GetThumbnailKey(), objectForSale.GetStoreUiItemId(), CreateObjectCallBack, null, null, 1, objectForSale.CreateTooltip)
-                    {
-                        SetPurchasedPrice = false,
-                        HideQuantity = true
-                    };
-                storeItems.Add(limitedQuantityStoreItemWithTooltip);
+                storeItems.Add(new LimitedQuantityStoreItemWithTooltip(objectForSale.GetLocalizedName(), objectForSale.GetValue(), objectForSale, objectForSale.GetThumbnailKey(), objectForSale.GetStoreUiItemId(), CreateObjectCallBack, null, null, 1, objectForSale.CreateTooltip)
+                {
+                    SetPurchasedPrice = false,
+                    HideQuantity = true
+                });
             }
             if (Sim.ActiveActor != null)
             {
@@ -125,14 +124,11 @@ namespace Sims3.Gameplay.Destrospean.ExpandedAlchemy.Register
                     RandomUtil.RandomizeListOfObjects(consignedObjects);
                     for (var i = 0; i < kMaximumNumberOfPlayerItemsDisplayed && i < consignedObjects.Count; i++)
                     {
-                        var name = LocalizeString("UserConsignedItem", consignedObjects[i].DisplayName, Sim.ActiveActor.Household.Name);
-                        float price = PotionShopConsignmentRegisterData.GetRoundedValue(GetValueOfSale(consignedObjects[i], null));
-                        var limitedQuantityStoreItemWithTooltip = new LimitedQuantityStoreItemWithTooltip(name, price, consignedObjects[i].Object, consignedObjects[i].Thumbnail, consignedObjects[i].StoreUIItemID, null, null, null, 0, consignedObjects[i].CreateTooltip)
-                            {
-                                SetPurchasedPrice = false,
-                                HideQuantity = true
-                            };
-                        storeItems.Add(limitedQuantityStoreItemWithTooltip);
+                        storeItems.Add(new LimitedQuantityStoreItemWithTooltip(LocalizeString("UserConsignedItem", consignedObjects[i].DisplayName, Sim.ActiveActor.Household.Name), PotionShopConsignmentRegisterData.GetRoundedValue(GetValueOfSale(consignedObjects[i], null)), consignedObjects[i].Object, consignedObjects[i].Thumbnail, consignedObjects[i].StoreUIItemID, null, null, null, 0, consignedObjects[i].CreateTooltip)
+                        {
+                            SetPurchasedPrice = false,
+                            HideQuantity = true
+                        });
                     }
                 }
             }
