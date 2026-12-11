@@ -22,6 +22,15 @@ namespace Sims3.Gameplay.Interfaces.Destrospean.ExpandedHouseholdStaff
             get;
             set;
         }
+        
+        /// <summary>
+        /// If set to <c>true</c>, the service NPC can be asked to cook a specific meal.
+        /// </summary>
+        bool CanBeAskedToCook
+        {
+            get;
+            set;
+        }
 
         /// <summary>
         /// The message that shows when the service is cancelled.

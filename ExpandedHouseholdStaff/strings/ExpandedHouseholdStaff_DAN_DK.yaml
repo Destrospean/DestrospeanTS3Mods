@@ -181,6 +181,7 @@
                         ":BabysittingService": "Care for Babies, Toddlers, and Children"
                         ":RequireBeInSameRoom": "Must Be in the Same Room As Babies, Toddlers, and Children"
                         ":PreventSocialization": "Prevent Socializing"
+                        ":CanBeAskedToCook": "Can Be Asked to Cook"
                     "/Enabled":
                         ":True": "True"
                         ":False": "False"
@@ -405,6 +406,13 @@
             "/DeleteServiceCollection":
                 ":Path": "Expanded Household Staff..."
                 ":Name": "Delete Service Collections"
+            "/AskToCook":
+                ":Path": "Ask {0.String} to Cook..."
+                "/Paths":
+                    ":Single": "Single Serving..."
+                    ":Group": "Group Serving..."
+                    ":Dessert": "Dessert..."
+                    ":Pet": "Pet Food..."
         "/Services":
             "/CustomService":
                 ":RequestService": "Hire {0.String}"

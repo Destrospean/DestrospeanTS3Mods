@@ -209,6 +209,25 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
                     }
                 }
             }
+            
+            /// <summary>
+            /// If set to <c>true</c>, the service NPC can be asked to cook a specific meal.
+            /// </summary>
+            public bool CanBeAskedToCook
+            {
+                get => (mFlags & (ulong)ServiceProfileFlags.CanBeAskedToCook) != 0uL;
+                set
+                {
+                    if (value)
+                    {
+                        mFlags |= (ulong)ServiceProfileFlags.CanBeAskedToCook;
+                    }
+                    else
+                    {
+                        mFlags &= ulong.MaxValue ^ (ulong)ServiceProfileFlags.CanBeAskedToCook;
+                    }
+                }
+            }
 
             /// <summary>
             /// The message that shows when the service is cancelled.
@@ -768,7 +787,7 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
             {
             }
 
-            public ServiceProfile(string name, string title) : this(name, title, additionalMotives: null)
+            public ServiceProfile(string name, string title) : this(name, title, null)
             {
             }
 
@@ -1047,6 +1066,7 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
             return new ServiceProfile(newName, profile.Title)
             {
                 Actions = profile.Actions.ConvertAll(x => new ActiveTopicAction(x.Name, x.Grouping, x.IsActive)),
+                CanBeAskedToCook = profile.CanBeAskedToCook,
                 CancelledMessage = profile.CancelledMessage,
                 CancelledWhileActiveMessage = profile.CancelledWhileActiveMessage,
                 CarGroupId = profile.CarGroupId,

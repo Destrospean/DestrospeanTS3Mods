@@ -15,11 +15,14 @@ using Sims3.Gameplay.Destrospean.Utils;
 using Sims3.Gameplay.Interactions;
 using Sims3.Gameplay.Interfaces.Destrospean.ExpandedHouseholdStaff;
 using Sims3.Gameplay.Objects.Beds;
+using Sims3.Gameplay.Objects.FoodObjects;
 using Sims3.Gameplay.Services;
+using Sims3.Gameplay.Skills;
 using Sims3.Gameplay.Socializing;
 using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
 using Sims3.SimIFace.CAS;
+using Sims3.UI;
 
 namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Services
 {
@@ -427,6 +430,27 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Services
                             skill.ForceSkillLevelUp(level);
                         }
                     }
+
+                    if (sim.SkillManager.GetSkillLevel(SkillNames.Cooking) > 0)
+                    {
+                        var recipesToLearn = new List<string>();
+                        if (sim.SkillManager.GetElement(SkillNames.Cooking) is Cooking cooking)
+                        {
+                            foreach (var recipe in Recipe.Recipes)
+                            {
+                                if (!recipe.IsSnack && recipe.Learnable && !cooking.KnownRecipes.Contains(recipe.Key) && recipe.CookingSkillLevelRequired <= cooking.SkillLevel)
+                                {
+                                    recipesToLearn.Add(recipe.Key);
+                                }
+                            }
+                            while (recipesToLearn.Count > 0)
+                            {
+                                cooking.AddRecipe(Recipe.NameToRecipeHash[recipesToLearn[0]]);
+                                recipesToLearn.RemoveAt(0);
+                            }
+                        }
+                    }
+                    
                     if (sim.Inventory != null)
                     {
                         // The following code corrects items with the wrong presets.

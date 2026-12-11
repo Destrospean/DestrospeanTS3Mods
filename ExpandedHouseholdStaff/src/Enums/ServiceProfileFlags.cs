@@ -15,6 +15,7 @@ namespace Destrospean.Enums.ExpandedHouseholdStaff
         AlwaysTryToSendTheSameSim = 0x80,
         BabysittingService = 0x100,
         RequireBeInSameRoom = 0x200,
-        PreventSocialization = 0x400
+        PreventSocialization = 0x400,
+        CanBeAskedToCook = 0x800
     }
 }

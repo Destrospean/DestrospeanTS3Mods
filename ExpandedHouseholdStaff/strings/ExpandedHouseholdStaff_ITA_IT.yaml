@@ -181,6 +181,7 @@
                         ":BabysittingService": "Si prende cura di Neonati,Bebè e Bambini"
                         ":RequireBeInSameRoom": "Deve stare nella stessa stanza di Neonati ,Bebè e Bambini"
                         ":PreventSocialization": "Evita di socializzare"
+                        ":CanBeAskedToCook": "Can Be Asked to Cook"
                     "/Enabled":
                         ":True": "Vero"
                         ":False": "Falso"
@@ -405,6 +406,13 @@
             "/DeleteServiceCollection":
                 ":Path": "Expanded Household Staff..."
                 ":Name": "Cancella Servizio Archiviato"
+            "/AskToCook":
+                ":Path": "Ask {0.String} to Cook..."
+                "/Paths":
+                    ":Single": "Single Serving..."
+                    ":Group": "Group Serving..."
+                    ":Dessert": "Dessert..."
+                    ":Pet": "Pet Food..."
         "/Services":
             "/CustomService":
                 ":RequestService": "Assumi {0.String}"

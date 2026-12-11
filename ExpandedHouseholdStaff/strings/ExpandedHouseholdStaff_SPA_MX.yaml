@@ -181,6 +181,7 @@
                         ":BabysittingService": "Cuidar de bebés, infantes y niños"
                         ":RequireBeInSameRoom": "Debe estar en la misma habitación que los bebés, infantes y niños"
                         ":PreventSocialization": "Prevenir interacción social"
+                        ":CanBeAskedToCook": "Can Be Asked to Cook"
                     "/Enabled":
                         ":True": "Verdadero"
                         ":False": "Falso"
@@ -405,6 +406,13 @@
             "/DeleteServiceCollection":
                 ":Path": "Personal del hogar expandido..."
                 ":Name": "Eliminar colecciones de servicios"
+            "/AskToCook":
+                ":Path": "Ask {0.String} to Cook..."
+                "/Paths":
+                    ":Single": "Single Serving..."
+                    ":Group": "Group Serving..."
+                    ":Dessert": "Dessert..."
+                    ":Pet": "Pet Food..."
         "/Services":
             "/CustomService":
                 ":RequestService": "Contratar {0.String}"

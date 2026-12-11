@@ -315,11 +315,7 @@ namespace Destrospean.Utils.ExpandedHouseholdStaff
                 foreach (var simDescriptionId in autonomy.mActor.mSnubManager.ListOfSnubTargets)
                 {
                     var simDescription = SimDescription.Find(simDescriptionId);
-                    if (simDescription == null)
-                    {
-                        continue;
-                    }
-                    var createdSim = simDescription.CreatedSim;
+                    var createdSim = simDescription?.CreatedSim;
                     if (createdSim != null)
                     {
                         if ((iop.Target.Position - createdSim.Position).LengthSqr() <= SnubManager.kAutonomousInteractionLimiterDistanceSqr)

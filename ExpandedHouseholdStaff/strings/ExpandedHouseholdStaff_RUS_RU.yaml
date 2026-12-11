@@ -181,6 +181,7 @@
                         ":BabysittingService": "Заботиться о младенцах, малышах и детях"
                         ":RequireBeInSameRoom": "Нужно находиться в одной комнате с младенцами, малышами и детьми"
                         ":PreventSocialization": "Запретить общение"
+                        ":CanBeAskedToCook": "Can Be Asked to Cook"
                     "/Enabled":
                         ":True": "Да"
                         ":False": "Нет"
@@ -405,6 +406,13 @@
             "/DeleteServiceCollection":
                 ":Path": "Расширенная прислуга..."
                 ":Name": "Удалить коллекции услуг"
+            "/AskToCook":
+                ":Path": "Ask {0.String} to Cook..."
+                "/Paths":
+                    ":Single": "Single Serving..."
+                    ":Group": "Group Serving..."
+                    ":Dessert": "Dessert..."
+                    ":Pet": "Pet Food..."
         "/Services":
             "/CustomService":
                 ":RequestService": "Нанять: {0.String}"

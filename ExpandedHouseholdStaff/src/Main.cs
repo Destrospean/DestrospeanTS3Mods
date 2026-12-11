@@ -7,12 +7,14 @@ using Destrospean.Utils.ExpandedHouseholdStaff;
 using NRaasTagger::NRaas.TaggerSpace.Helpers;
 using Sims3.Gameplay;
 using Sims3.Gameplay.Abstracts;
+using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.ActorSystems.Children;
 using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Core;
 using Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Interactions;
 using Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Services;
 using Sims3.Gameplay.Destrospean.Utils;
+using Sims3.Gameplay.EventSystem;
 using Sims3.Gameplay.Interfaces.Destrospean.ExpandedHouseholdStaff;
 using Sims3.Gameplay.Objects.Electronics;
 using Sims3.Gameplay.Objects.Gardening;
@@ -52,6 +54,7 @@ namespace Destrospean.ExpandedHouseholdStaff
                         break;
                 }
             }
+            var listeners = new List<EventListener>();
             InteractionObjectTypeUtils.InitTypes();
             LoadSaveManager.ObjectGroupsPreLoad += () => Phone.CallForServices.Singleton = new CallForServices.Definition();
             World.OnObjectPlacedInLotEventHandler += (sender, e) => DebugUtils.TryDisplayScriptError(() =>
@@ -73,6 +76,7 @@ namespace Destrospean.ExpandedHouseholdStaff
                         gameObject.AddInteraction(AddInventoryObjectToService.Singleton, true);
                         (gameObject as Car)?.AddInteraction(AssignCarToService.Singleton, true);
                         (gameObject as Mailbox).AddServiceProfileInteractions();
+                        (gameObject as Sim)?.AddInteraction(AskToCook.Singleton, true);
                     }
                     foreach (var profile in new List<IServiceProfile>(ServiceUtils.ServiceProfiles))
                     {
@@ -84,6 +88,14 @@ namespace Destrospean.ExpandedHouseholdStaff
                         CustomService.Init(profile);
                         profile.FixUp();
                     }
+                    listeners.Add(EventTracker.AddListener(EventTypeId.kSimInstantiated, evt => DebugUtils.TryDisplayScriptError(() =>
+                        {
+                            if (evt.TargetObject is Sim sim)
+                            {
+                                sim.AddInteraction(AskToCook.Singleton, true);
+                            }
+                            return ListenerAction.Keep;
+                        }, out var retVal) ? ListenerAction.Keep : retVal));
                 });
             World.sOnWorldQuitEventHandler += (sender, e) =>
                 {
@@ -91,6 +103,11 @@ namespace Destrospean.ExpandedHouseholdStaff
                     {
                         CustomService.Deinit(service.Profile, true);
                     }
+                    foreach (var listener in listeners)
+                    {
+                        EventTracker.RemoveListener(listener);
+                    }
+                    listeners.Clear();
                 };
         }
 

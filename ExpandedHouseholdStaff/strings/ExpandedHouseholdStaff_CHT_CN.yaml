@@ -181,6 +181,7 @@
                         ":BabysittingService": "照顧嬰兒、幼兒和兒童"
                         ":RequireBeInSameRoom": "必須與嬰兒、幼兒和兒童位於同一房間"
                         ":PreventSocialization": "禁止社交"
+                        ":CanBeAskedToCook": "Can Be Asked to Cook"
                     "/Enabled":
                         ":True": "是"
                         ":False": "否"
@@ -405,6 +406,13 @@
             "/DeleteServiceCollection":
                 ":Path": "擴充家庭員工…"
                 ":Name": "刪除服務集合"
+            "/AskToCook":
+                ":Path": "Ask {0.String} to Cook..."
+                "/Paths":
+                    ":Single": "Single Serving..."
+                    ":Group": "Group Serving..."
+                    ":Dessert": "Dessert..."
+                    ":Pet": "Pet Food..."
         "/Services":
             "/CustomService":
                 ":RequestService": "雇用 {0.String}"

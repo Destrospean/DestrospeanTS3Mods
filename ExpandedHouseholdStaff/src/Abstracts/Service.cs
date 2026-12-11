@@ -74,28 +74,25 @@ namespace Sims3.Gameplay.Abstracts.Destrospean.ExpandedHouseholdStaff
 
             public override bool Run()
             {
-                if (Instance != null)
+                var simActiveOnLot = Instance?.GetSimActiveOnLot(Actor.LotHome);
+                if (simActiveOnLot != null)
                 {
-                    var simActiveOnLot = Instance.GetSimActiveOnLot(Actor.LotHome);
-                    if (simActiveOnLot != null)
+                    var bed = Target.FindOwnedBed(simActiveOnLot);
+                    if (bed == Target)
                     {
-                        var bed = Target.FindOwnedBed(simActiveOnLot);
-                        if (bed == Target)
+                        Target.RelinquishOwnership(simActiveOnLot);
+                        return true;
+                    }
+                    if (Target.PartComponent?.PartDataList != null)
+                    {
+                        foreach (var partData in Target.PartComponent.PartDataList.Values)
                         {
-                            Target.RelinquishOwnership(simActiveOnLot);
-                            return true;
-                        }
-                        if (Target.PartComponent?.PartDataList != null)
-                        {
-                            foreach (var partData in Target.PartComponent.PartDataList.Values)
+                            if (partData is BedData bedData)
                             {
-                                if (partData is BedData bedData)
-                                {
-                                    Instance.mServiceType = ServiceType.Butler;
-                                    Target.ClaimOwnership(simActiveOnLot, bedData);
-                                    Instance.mServiceType = default(ServiceType);
-                                    break;
-                                }
+                                Instance.mServiceType = ServiceType.Butler;
+                                Target.ClaimOwnership(simActiveOnLot, bedData);
+                                Instance.mServiceType = default(ServiceType);
+                                break;
                             }
                         }
                     }
