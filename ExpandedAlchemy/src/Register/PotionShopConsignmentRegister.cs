@@ -16,33 +16,37 @@ namespace Sims3.Gameplay.Destrospean.ExpandedAlchemy.Register
             sItemsWereBought = true;
             var potionShopConsignmentRegisterObjectData = (PotionShopConsignmentRegisterObjectData)customData;
             mObjectsForSale.Remove(potionShopConsignmentRegisterObjectData);
-            if (potionShopConsignmentRegisterObjectData.mObject is RockGemMetalBase rockGemMetal)
+            switch (potionShopConsignmentRegisterObjectData.mObject)
             {
-                var guid = rockGemMetal.Guid;
-                if (rockGemMetal is Gem gem)
+                case RockGemMetalBase rockGemMetal:
                 {
-                    var newGem = gem.IsCut() ? Gem.MakeCutGem(guid, gem.CutName, gem.IsLargeSize, true) : (Gem)RockGemMetalBase.Make(guid, true);
-                    newGem.mIsLargeSize = gem.IsLargeSize;
-                    potionShopConsignmentRegisterObjectData.Destroy();
-                    return newGem.ObjectId;
+                    var guid = rockGemMetal.Guid;
+                    switch (rockGemMetal)
+                    {
+                        case Gem gem:
+                            var newGem = gem.IsCut() ? Gem.MakeCutGem(guid, gem.CutName, gem.IsLargeSize, true) : (Gem)RockGemMetalBase.Make(guid, true);
+                            newGem.mIsLargeSize = gem.IsLargeSize;
+                            potionShopConsignmentRegisterObjectData.Destroy();
+                            return newGem.ObjectId;
+                        case Metal metal:
+                            var newMetal = metal.IsMatchingCut("smelted") ? Metal.MakeSmeltedMetal(guid, metal.mIsLargeSize, true) : (Metal)RockGemMetalBase.Make(guid, true);
+                            newMetal.mIsLargeSize = metal.mIsLargeSize;
+                            potionShopConsignmentRegisterObjectData.Destroy();
+                            return newMetal.ObjectId;
+                        default:
+                            potionShopConsignmentRegisterObjectData.Destroy();
+                            return RockGemMetalBase.Make(guid, true)?.ObjectId ?? ObjectGuid.InvalidObjectGuid;
+                    }
                 }
-                if (rockGemMetal is Metal metal)
+                case Terrarium terrarium:
                 {
-                    var newMetal = metal.IsMatchingCut("smelted") ? Metal.MakeSmeltedMetal(guid, metal.mIsLargeSize, true) : (Metal)RockGemMetalBase.Make(guid, true);
-                    newMetal.mIsLargeSize = metal.mIsLargeSize;
+                    var guid = terrarium.InsectType;
                     potionShopConsignmentRegisterObjectData.Destroy();
-                    return newMetal.ObjectId;
+                    return Insect.Create(guid)?.ObjectId ?? ObjectGuid.InvalidObjectGuid;
                 }
-                potionShopConsignmentRegisterObjectData.Destroy();
-                return RockGemMetalBase.Make(guid, true)?.ObjectId ?? ObjectGuid.InvalidObjectGuid;
+                default:
+                    return potionShopConsignmentRegisterObjectData.ObjectId;
             }
-            if (potionShopConsignmentRegisterObjectData.mObject is Terrarium terrarium)
-            {
-                var guid = terrarium.InsectType;
-                potionShopConsignmentRegisterObjectData.Destroy();
-                return Insect.Create(guid)?.ObjectId ?? ObjectGuid.InvalidObjectGuid;
-            }
-            return potionShopConsignmentRegisterObjectData.ObjectId;
         }
 
         public override Dictionary<string, List<StoreItem>> ItemDictionary(Sim sim)

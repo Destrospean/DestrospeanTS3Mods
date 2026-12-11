@@ -16,6 +16,10 @@ using Sims3.Gameplay.Skills;
 using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
 using Sims3.UI;
+using BotShopRegister = Sims3.Gameplay.Destrospean.ExpandedAlchemy.Register.BotShopRegister;
+using BotShopRegister_Original = Sims3.Gameplay.Objects.Register.BotShopRegister;
+using ConsignmentRegister = Sims3.Gameplay.Destrospean.ExpandedAlchemy.Register.ConsignmentRegister;
+using ConsignmentRegister_Original = Sims3.Gameplay.Objects.Register.ConsignmentRegister;
 using PotionShopConsignmentRegister = Sims3.Gameplay.Destrospean.ExpandedAlchemy.Register.PotionShopConsignmentRegister;
 using PotionShopConsignmentRegister_Original = Sims3.Gameplay.Objects.Register.PotionShopConsignmentRegister;
 using Queries = Sims3.Gameplay.Queries;
@@ -49,8 +53,6 @@ namespace Destrospean.ExpandedAlchemy
             Warning
         }
 
-        private static readonly string sPotionConsignmentShopRegisterScriptClassName = typeof(PotionShopConsignmentRegister).FullName;
-
         [Tunable]
         protected static bool kDebug;
 
@@ -75,21 +77,14 @@ namespace Destrospean.ExpandedAlchemy
                 {
                     if (e is World.OnObjectPlacedInLotEventArgs onObjectPlacedInLotEventArgs)
                     {
-                        var gameObject = GameObject.GetObject(onObjectPlacedInLotEventArgs.ObjectId);
-                        if (gameObject is PotionShopConsignmentRegister_Original && !(gameObject is PotionShopConsignmentRegister))
-                        {
-                            gameObject.TryChangeScriptClass(sPotionConsignmentShopRegisterScriptClassName);
-                        }
+                        ChangeRegisterScriptClassIfNecessary(GameObject.GetObject(onObjectPlacedInLotEventArgs.ObjectId) as ShoppingRegister);
                     }
                 };
             World.sOnWorldLoadFinishedEventHandler += (sender, e) =>
                 {
-                    foreach (var register in Queries.GetObjects<PotionShopConsignmentRegister_Original>())
+                    foreach (var register in Queries.GetObjects<ShoppingRegister>())
                     {
-                        if (!(register is PotionShopConsignmentRegister))
-                        {
-                            register.TryChangeScriptClass(sPotionConsignmentShopRegisterScriptClassName);
-                        }
+                        ChangeRegisterScriptClassIfNecessary(register);
                     }
                     listeners.Add(EventTracker.AddListener(EventTypeId.kExitInWorldSubState, evt =>
                         {
@@ -97,12 +92,9 @@ namespace Destrospean.ExpandedAlchemy
                             {
                                 if (((InWorldSubStateEvent)evt).State is EditTownState)
                                 {
-                                    foreach (var register in Queries.GetObjects<PotionShopConsignmentRegister_Original>())
+                                    foreach (var register in Queries.GetObjects<ShoppingRegister>())
                                     {
-                                        if (!(register is PotionShopConsignmentRegister))
-                                        {
-                                            register.TryChangeScriptClass(sPotionConsignmentShopRegisterScriptClassName);
-                                        }
+                                        ChangeRegisterScriptClassIfNecessary(register);
                                     }
                                 }
                             }
@@ -458,7 +450,7 @@ namespace Destrospean.ExpandedAlchemy
                             }
                             if (GameUtils.IsInstalled(ProductVersion.EP2) && data.Tables.TryGetValue("Consignment", out table))
                             {
-                                ConsignmentRegister.ParseData(table);
+                                ConsignmentRegister_Original.ParseData(table);
                             }
                             if (GameUtils.IsInstalled(ProductVersion.EP7) && data.Tables.TryGetValue("PotionShopConsignment", out table))
                             {
@@ -484,7 +476,7 @@ namespace Destrospean.ExpandedAlchemy
                             }
                             if (GameUtils.IsInstalled(ProductVersion.EP11) && data.Tables.TryGetValue("BotConsignmentShop", out table))
                             {
-                                BotShopRegister.ParseData(table);
+                                BotShopRegister_Original.ParseData(table);
                             }
                         }
                         catch (Exception exception)
@@ -547,6 +539,26 @@ namespace Destrospean.ExpandedAlchemy
                     }
                     listeners.Clear();
                 };
+        }
+        
+        public static void ChangeRegisterScriptClassIfNecessary(ShoppingRegister register)
+        {
+            if (register == null)
+            {
+                return;
+            }
+            switch (register)
+            {
+                case BotShopRegister_Original botShopRegister when !(botShopRegister is BotShopRegister):
+                    botShopRegister.TryChangeScriptClass(typeof(BotShopRegister).FullName);
+                    break;
+                case ConsignmentRegister_Original consignmentRegister when !(consignmentRegister is ConsignmentRegister):
+                    consignmentRegister.TryChangeScriptClass(typeof(ConsignmentRegister).FullName);
+                    break;
+                case PotionShopConsignmentRegister_Original potionShopConsignmentRegister when !(potionShopConsignmentRegister is PotionShopConsignmentRegister):
+                    potionShopConsignmentRegister.TryChangeScriptClass(typeof(PotionShopConsignmentRegister).FullName);
+                    break;
+            }
         }
 
         public static T GetGuid<T>(string guidKey, bool isStore, ref string name) where T : struct

@@ -41,6 +41,8 @@
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Main.cs" />
+    <Compile Include="Register\BotShopRegister.cs" />
+    <Compile Include="Register\ConsignmentRegister.cs" />
     <Compile Include="Spawners\Gem.cs" />
     <Compile Include="Spawners\RockHuge.cs" />
     <Compile Include="Spawners\Rock.cs" />
@@ -124,7 +126,6 @@
     <Folder Include="..\..\Common\src\" />
     <Folder Include="..\..\Common\src\Utils\" />
     <Folder Include="Spawners\" />
-    <Folder Include="Register\" />
   </ItemGroup>
   <ItemGroup>
     <UpToDateCheckInput Include="..\resources\**\*"/>
