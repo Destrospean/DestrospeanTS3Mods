@@ -84,9 +84,12 @@ namespace Destrospean.ExpandedAlchemy
                 };
             World.sOnWorldLoadFinishedEventHandler += (sender, e) =>
                 {
-                    foreach (var register in Queries.GetObjects<PotionShopConsignmentRegister>())
+                    foreach (var register in Queries.GetObjects<PotionShopConsignmentRegister_Original>())
                     {
-                        register.TryChangeScriptClass(sPotionConsignmentShopRegisterScriptClassName);
+                        if (!(register is PotionShopConsignmentRegister))
+                        {
+                            register.TryChangeScriptClass(sPotionConsignmentShopRegisterScriptClassName);
+                        }
                     }
                     listeners.Add(EventTracker.AddListener(EventTypeId.kExitInWorldSubState, evt =>
                         {
@@ -94,9 +97,12 @@ namespace Destrospean.ExpandedAlchemy
                             {
                                 if (((InWorldSubStateEvent)evt).State is EditTownState)
                                 {
-                                    foreach (var register in Queries.GetObjects<PotionShopConsignmentRegister>())
+                                    foreach (var register in Queries.GetObjects<PotionShopConsignmentRegister_Original>())
                                     {
-                                        register.TryChangeScriptClass(sPotionConsignmentShopRegisterScriptClassName);
+                                        if (!(register is PotionShopConsignmentRegister))
+                                        {
+                                            register.TryChangeScriptClass(sPotionConsignmentShopRegisterScriptClassName);
+                                        }
                                     }
                                 }
                             }
@@ -126,7 +132,6 @@ namespace Destrospean.ExpandedAlchemy
                             // Load fish data
                             if (data.Tables.TryGetValue("Fish", out table))
                             {
-                                //Fish.ParseFish(table);
                                 foreach (var row in table.Rows)
                                 {
                                     if (string.IsNullOrEmpty(row["Hex"]))
@@ -209,7 +214,6 @@ namespace Destrospean.ExpandedAlchemy
                             // Load rock, gem, metal data
                             if (data.Tables.TryGetValue("Metals", out table))
                             {
-                                //Metal.ParseData(xmlDbTable);
                                 RockGemMetalBase.sMetals = RockGemMetalBase.sMetals ?? new List<RockGemMetal>();
                                 foreach (var row in table.Rows)
                                 {
@@ -244,7 +248,6 @@ namespace Destrospean.ExpandedAlchemy
                             }
                             if (data.Tables.TryGetValue("Gems", out table))
                             {
-                                //Gem.ParseData(xmlDbTable);
                                 RockGemMetalBase.sGems = RockGemMetalBase.sGems ?? new List<RockGemMetal>();
                                 foreach (var row in table.Rows)
                                 {
@@ -279,7 +282,6 @@ namespace Destrospean.ExpandedAlchemy
                             }
                             if (data.Tables.TryGetValue("GemCuts", out table))
                             {
-                                //Gem.ParseCuts(table);
                                 if (Gem.sToughestCut != null && !RockGemMetalBase.sCutData.Contains(Gem.sToughestCut))
                                 {
                                     RockGemMetalBase.sCutData.Add(Gem.sToughestCut);
@@ -329,7 +331,6 @@ namespace Destrospean.ExpandedAlchemy
                             }
                             if (data.Tables.TryGetValue("Rocks", out table))
                             {
-                                //Rock.ParseData(xmlDbTable);
                                 foreach (var row in table.Rows)
                                 {
                                     if (string.IsNullOrEmpty(row["Hex"]))
@@ -356,7 +357,6 @@ namespace Destrospean.ExpandedAlchemy
                             }
                             if (data.Tables.TryGetValue("RockNames", out table))
                             {
-                                //Rock.ParseNames(xmlDbTable);
                                 Rock.RockNames = Rock.RockNames ?? new List<Rock.RockName>();
                                 foreach (var row in table.Rows)
                                 {
@@ -382,7 +382,6 @@ namespace Destrospean.ExpandedAlchemy
                             }
                             if (data.Tables.TryGetValue("SpawnersRockGemMetal", out table))
                             {
-                                //RockGemMetalSpawner.ParseSpawnerData(xmlDbTable);
                                 foreach (var row in table.Rows)
                                 {
                                     var parseSuccessful = ParserFunctions.TryParseCommaSeparatedList(row["Spawns"], out var rockGemMetalList, RockGemMetal.Iron);
@@ -463,7 +462,7 @@ namespace Destrospean.ExpandedAlchemy
                             }
                             if (GameUtils.IsInstalled(ProductVersion.EP7) && data.Tables.TryGetValue("PotionShopConsignment", out table))
                             {
-                                PotionShopConsignmentRegister.ParseData(table);
+                                PotionShopConsignmentRegister_Original.ParseData(table);
                             }
                             if (World.ResourceExists(GlobalFunctions.CreateProductKey("registerPetstore", ProductVersion.Store)) && data.Tables.TryGetValue("PetStore", out table))
                             {
@@ -554,7 +553,7 @@ namespace Destrospean.ExpandedAlchemy
         {
             if (string.IsNullOrEmpty(guidKey))
             {
-                return default(T);
+                return default;
             }
             if (!isStore)
             {
@@ -570,7 +569,7 @@ namespace Destrospean.ExpandedAlchemy
                 name = nameGuidPair[0].Trim();
                 return (T)(object)Convert.ToUInt64(nameGuidPair[1], 16);
             }
-            return default(T);
+            return default;
         }
 
         public static void ParseData(XmlDbData data, bool isStore, string nameSpreadsheet, InsectClassification insectClassification)
@@ -716,12 +715,12 @@ namespace Destrospean.ExpandedAlchemy
                             else
                             {
                                 fishingDataByWaterType = new Dictionary<WaterTypes, FishingData>
-                                {
                                     {
-                                        waterType,
-                                        fishingData
-                                    }
-                                };
+                                        {
+                                            waterType,
+                                            fishingData
+                                        }
+                                    };
                                 FishingSpot.sGlobalFishingData.Add(worldName, fishingDataByWaterType);
                             }
                         }
