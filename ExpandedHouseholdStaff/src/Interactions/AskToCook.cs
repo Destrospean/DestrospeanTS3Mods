@@ -170,7 +170,10 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Interactions
 			
 			public override void Initialize(ref InteractionInstanceParameters parameters)
 			{
-				var definition = parameters.InteractionDefinition as Definition;
+				if (!(parameters.InteractionDefinition is Definition definition))
+				{
+					return;
+				}
 				MenuText = definition.MenuText;
 				MenuPath = definition.MenuPath;
 				mbWasHaveSomething = definition.WasHaveSomething;
@@ -180,14 +183,7 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Interactions
 				{
 					if (Autonomous && Actor.SimDescription.IsVampire)
 					{
-						if (GameUtils.IsInstalled(ProductVersion.EP7))
-						{
-							ChosenRecipe = Recipe.NameToRecipeHash["VampireJuiceEP7"];
-						}
-						else
-						{
-							ChosenRecipe = Recipe.NameToRecipeHash["VampireJuice"];
-						}
+						ChosenRecipe = GameUtils.IsInstalled(ProductVersion.EP7) ? Recipe.NameToRecipeHash["VampireJuiceEP7"] : Recipe.NameToRecipeHash["VampireJuice"];
 					}
 					else if (Autonomous && Actor.SimDescription.IsZombie)
 					{
@@ -218,11 +214,7 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Interactions
 			
 			public override bool Run()
 			{
-				if (CheckForCancelAndCleanup())
-				{
-					return false;
-				}
-				if (!Target.RouteToOpen(this, true))
+				if (CheckForCancelAndCleanup() || !Target.RouteToOpen(this, true))
 				{
 					return false;
 				}
@@ -405,11 +397,11 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Interactions
 			{
 				recipe = Food.ChooseRecipeRandomly(cook.LotCurrent, cook, simToCookFor, autonomous, null, quantity);
 			}
-
 			if (recipe == null)
+			{
 				return null;
-			var cost = recipe.CalculateCost(simToCookFor);
-			var parameters = new InteractionInstanceParameters(new InteractionObjectPair(new Cook.Definition("", recipe, new string[0], fridge, destination, quantity, Recipe.MealRepetition.MakeOne, false, cost), fridge), cook, new InteractionPriority(InteractionPriorityLevel.UserDirected), false, true);
+			}
+			var parameters = new InteractionInstanceParameters(new InteractionObjectPair(new Cook.Definition("", recipe, new string[0], fridge, destination, quantity, Recipe.MealRepetition.MakeOne, false, recipe.CalculateCost(simToCookFor)), fridge), cook, new InteractionPriority(InteractionPriorityLevel.UserDirected), false, true);
 			return Cook.Singleton.CreateInstanceFromParameters(ref parameters);
 		}
 		
