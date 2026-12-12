@@ -93,18 +93,18 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Interactions
 						}
 						switch (snack.Key)
 						{
-						case "VampireJuice":
-						case "VampireJuiceEP7":
-							if (!sim.SimDescription.IsVampire)
-							{
+							case "VampireJuice":
+							case "VampireJuiceEP7":
+								if (!sim.SimDescription.IsVampire)
+								{
+									continue;
+								}
+								break;
+							case "PineappleJuice":
+							case "VirginPineappleJuice":
+							case "CoconutJuice":
+							case "VirginCoconutJuice":
 								continue;
-							}
-							break;
-						case "PineappleJuice":
-						case "VirginPineappleJuice":
-						case "CoconutJuice":
-						case "VirginCoconutJuice":
-							continue;
 						}
 						if (snack.DoesLotHaveRightTech(lotHasCounter, lotHasStove, lotHasMicrowave, lotHasGrill, Recipe.MealQuantity.Single) == Recipe.CanMakeFoodTestResult.Pass)
 						{
