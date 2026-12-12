@@ -22,7 +22,6 @@ using Sims3.Gameplay.Socializing;
 using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
 using Sims3.SimIFace.CAS;
-using Sims3.UI;
 
 namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Services
 {
