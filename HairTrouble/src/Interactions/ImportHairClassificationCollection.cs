@@ -4,6 +4,7 @@ using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.Autonomy;
 using Sims3.Gameplay.Destrospean.HairTrouble;
+using Sims3.Gameplay.Destrospean.Utils;
 using Sims3.Gameplay.Interactions;
 using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
@@ -40,8 +41,7 @@ namespace Destrospean.HairTrouble.Interactions
 
         public override bool Run()
         {
-            FileUtils.Singleton.ImportFromFile();
-            return true;
+            return !DebugUtils.TryDisplayScriptError(() => FileUtils.Singleton.ImportFromFile());
         }
     }
 }
