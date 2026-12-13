@@ -651,6 +651,7 @@ namespace Destrospean.Utils.HairTrouble
                     {
                         return ListenerAction.Keep;
                     }
+                    simDescription.TurnIntoMannequin();
                     simDescription.FirstName = "HairTrouble_TempSim";
                     simDescription.SetHairGrowthState(selectedHairGrowthState);
                     if (runInternalCallback(true, false, simDescription.CreatedSim, simDescription.CreatedSim, out var specialOutfitKey))

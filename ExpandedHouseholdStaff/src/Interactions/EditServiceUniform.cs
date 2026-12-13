@@ -82,15 +82,6 @@ namespace Destrospean.ExpandedHouseholdStaff.Interactions
                             {
                                 continue;
                             }
-                            /*
-                            SimDescription simDescription;
-                            using (var simBuilder = new SimBuilder())
-                            {
-                                simBuilder.UseCompression = true;
-                                var homeWorld = GameUtils.GetCurrentWorld();
-                                simDescription = Genetics.MakeSim(simBuilder, age, gender, new ResourceKey(0x4AC87CCEBDD2B1A2, 0x0354796A, 0x00000000), 0.28f, Genetics.GetGeneticHairColor(homeWorld), homeWorld, uint.MaxValue, false);
-                            }
-                            */
                             var simDescription = Genetics.MakeSim(age, gender, GameUtils.GetCurrentWorld(), uint.MaxValue);
                             EventTracker.AddListener(EventTypeId.kSimInstantiated, evt =>
                                 {
@@ -101,6 +92,7 @@ namespace Destrospean.ExpandedHouseholdStaff.Interactions
                                             {
                                                 return;
                                             }
+                                            simDescription.TurnIntoMannequin();
                                             var specialOutfitKey = simDescription.GetGlobalAssignedOutfitPrefix() + profiles[0].Name;
                                             BodyTypes[] preSelectedPartOverrides = null;
                                             if (simDescription.TryGetGlobalOutfitAssignment(profiles[0], out var outfitAssignment))

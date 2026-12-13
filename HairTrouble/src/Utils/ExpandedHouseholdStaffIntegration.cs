@@ -183,6 +183,7 @@ namespace Destrospean.Utils.HairTrouble
                                                 {
                                                     return;
                                                 }
+                                                simDescription.TurnIntoMannequin();
                                                 simDescription.FirstName = "HairTrouble_TempSim";
                                                 simDescription.SetHairGrowthState(hairGrowthState);
                                                 var specialOutfitKey = simDescription.GetGlobalAssignedOutfitPrefix() + profiles[0].Name;

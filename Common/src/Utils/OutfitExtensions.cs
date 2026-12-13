@@ -157,5 +157,30 @@ namespace Destrospean.Utils
                 simDescription.AddOutfitInternal(newOutfit, outfitCategory, outfitIndex, simDescription.IsUsingMaternityOutfits, false);
             }
         }
+        
+        public static void TurnIntoMannequin(this SimDescription simDescription)
+        {
+            simDescription.ActiveBodyHairColor = Genetics.Black1[0];
+            simDescription.ActiveEyebrowColor = Genetics.Black1[0];
+            simDescription.ActiveFacialHairColors = Genetics.Black1;
+            simDescription.ActiveHairColors = Genetics.Black1;
+            simDescription.SkinToneKey = new ResourceKey(0x4AC87CCEBDD2B1A2, 0x0354796A, 0x00000000);
+            simDescription.SkinToneIndex = 0.28f;
+            simDescription.ApplyToAllOutfits((simBuilder, outfitCategory, outfitIndex) =>
+                {
+                    simBuilder.PrepareForOutfit(simDescription.GetOutfit(outfitCategory, outfitIndex));
+                    simBuilder.RemoveParts(BodyTypes.Hair, BodyTypes.Beard, BodyTypes.Eyebrows, BodyTypes.BodyHairUpperChest, BodyTypes.BodyHairStomach, BodyTypes.BodyHairLowerBack, BodyTypes.BodyHairUpperBack, BodyTypes.BodyHairFullBack, BodyTypes.BodyHairForearms, BodyTypes.BodyHairCalves, BodyTypes.BodyHairFeet);
+                    simBuilder.AddPart(new ResourceKey(ResourceUtils.HashString64(simDescription.Toddler ? "puhairnone" : (simDescription.Teen ? "a" : OutfitUtils.GetAgePrefix(simDescription.Age, true)) + OutfitUtils.GetGenderPrefix(simDescription.Gender) + "hairep08hairless"), 0x034AEECB, 0x00000000));
+                    simBuilder.AddPart(new ResourceKey(ResourceUtils.HashString64((simDescription.TeenOrAbove ? "a" : OutfitUtils.GetAgePrefix(simDescription.Age)) + OutfitUtils.GetGenderPrefix(simDescription.Gender) + "makeupeyebrowsep08hairless"), 0x034AEECB, 0x00000000));
+                    simBuilder.ClearBlends();
+                    simBuilder.SkinTone = simDescription.SkinToneKey;
+                    simBuilder.SkinToneIndex = simDescription.SkinToneIndex;
+                    OutfitUtils.InjectBodyHairColor(simBuilder, simDescription.ActiveBodyHairColor);
+                    OutfitUtils.InjectEyeBrowHairColor(simBuilder, simDescription.ActiveEyebrowColor);
+                    OutfitUtils.InjectHairColor(simBuilder, simDescription.ActiveFacialHairColors, BodyTypes.Beard);
+                    OutfitUtils.InjectHairColor(simBuilder, simDescription.ActiveHairColors, BodyTypes.Hair);
+                    return new SimOutfit(simBuilder.CacheOutfit($"TurnIntoMannequin_{simDescription.SimDescriptionId}"));
+                });
+        }
     }
 }

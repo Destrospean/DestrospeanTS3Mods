@@ -190,6 +190,7 @@ namespace Destrospean.OutfitAssignment.Interactions
                     {
                         return ListenerAction.Keep;
                     }
+                    simDescription.TurnIntoMannequin();
                     runInternalCallback(true, false, simDescription.CreatedSim, simDescription.CreatedSim);
                     simDescription.CreatedSim?.RemoveFromWorld();
                     AlarmManager.Global.AddAlarm(1, TimeUnit.Minutes, () =>
