@@ -193,13 +193,10 @@ namespace Destrospean.OutfitAssignment.Interactions
                         return ListenerAction.Keep;
                     }
                     var previousGameSpeed = Gameflow.CurrentGameSpeed;
-                    ActionTask.Start(() =>
-                        {
-                            if (runInternalCallback(true, false, simDescription.CreatedSim, simDescription.CreatedSim))
-                            {
-                                Gameflow.SetGameSpeed(previousGameSpeed, Gameflow.SetGameSpeedContext.GameStates);
-                            }
-                        });
+                    if (runInternalCallback(true, false, simDescription.CreatedSim, simDescription.CreatedSim))
+                    {
+                        Gameflow.SetGameSpeed(previousGameSpeed, Gameflow.SetGameSpeedContext.GameStates);
+                    }
                     simDescription.CreatedSim?.RemoveFromWorld();
                     AlarmManager.Global.AddAlarm(1, TimeUnit.Minutes, () =>
                         {

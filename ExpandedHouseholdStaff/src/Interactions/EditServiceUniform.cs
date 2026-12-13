@@ -114,14 +114,11 @@ namespace Destrospean.ExpandedHouseholdStaff.Interactions
                                             if (OutfitExtensions.EditSpecialOutfit(simDescription.CreatedSim, specialOutfitKey))
                                             {
                                                 OutfitAssignmentUtils.AssignOutfitToService(null, specialOutfitKey, profiles[0], simDescription);
-                                                ActionTask.Start(() => DebugUtils.TryDisplayScriptError(() =>
-                                                    {
-                                                        if (OutfitAssignmentUtils.ShowPartOverrideListDialog(OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey] = new OutfitAssignmentUtils.AssignedOutfit(simDescription.GetSpecialOutfit(specialOutfitKey)), out var partOverrides, preSelectedPartOverrides))
-                                                        {
-                                                            OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey].PartOverrides = new List<BodyTypes>(partOverrides);
-                                                        }
-                                                        SetGameSpeed(previousGameSpeed, SetGameSpeedContext.GameStates);
-                                                    }));
+                                                if (OutfitAssignmentUtils.ShowPartOverrideListDialog(OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey] = new OutfitAssignmentUtils.AssignedOutfit(simDescription.GetSpecialOutfit(specialOutfitKey)), out var partOverrides, preSelectedPartOverrides))
+                                                {
+                                                    OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey].PartOverrides = new List<BodyTypes>(partOverrides);
+                                                }
+                                                SetGameSpeed(previousGameSpeed, SetGameSpeedContext.GameStates);
                                             }
                                             simDescription.CreatedSim?.RemoveFromWorld();
                                             AlarmManager.Global.AddAlarm(1f, TimeUnit.Minutes, () =>

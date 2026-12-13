@@ -197,21 +197,18 @@ namespace Destrospean.Utils.HairTrouble
                                                 if (OutfitExtensions.EditSpecialOutfit(simDescription.CreatedSim, specialOutfitKey))
                                                 {
                                                     OutfitAssignmentUtils.AssignOutfitToService(null, specialOutfitKey, profiles[0], simDescription);
-                                                    ActionTask.Start(() => DebugUtils.TryDisplayScriptError(() =>
+                                                    if (OutfitAssignmentUtils.ShowPartOverrideListDialog(OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey] = new OutfitAssignmentUtils.AssignedOutfit(simDescription.GetSpecialOutfit(specialOutfitKey)), out var partOverrides, preSelectedPartOverrides))
+                                                    {
+                                                        OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey].PartOverrides = new List<BodyTypes>(partOverrides);
+                                                        if (!SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.TryGetValue(specialOutfitKey, out var outfitHairData))
                                                         {
-                                                            if (OutfitAssignmentUtils.ShowPartOverrideListDialog(OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey] = new OutfitAssignmentUtils.AssignedOutfit(simDescription.GetSpecialOutfit(specialOutfitKey)), out var partOverrides, preSelectedPartOverrides))
-                                                            {
-                                                                OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey].PartOverrides = new List<BodyTypes>(partOverrides);
-                                                                if (!SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.TryGetValue(specialOutfitKey, out var outfitHairData))
-                                                                {
-                                                                    outfitHairData = SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState[specialOutfitKey] = new SimHairGrowth.OutfitHairData(0uL, ResourceKey.kInvalidResourceKey, OutfitCategories.None, 0);
-                                                                }
-                                                                var savedPart = OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey].Parts.Find(x => x.Part.BodyType == BodyTypes.Hair);
-                                                                outfitHairData.PreferredHairstylesByGrowthState[hairGrowthState] = savedPart.Part;
-                                                                outfitHairData.PreferredHatPresetsByGrowthState[hairGrowthState] = savedPart.Preset;
-                                                            }
-                                                            SetGameSpeed(previousGameSpeed, SetGameSpeedContext.GameStates);
-                                                        }));
+                                                            outfitHairData = SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState[specialOutfitKey] = new SimHairGrowth.OutfitHairData(0uL, ResourceKey.kInvalidResourceKey, OutfitCategories.None, 0);
+                                                        }
+                                                        var savedPart = OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey].Parts.Find(x => x.Part.BodyType == BodyTypes.Hair);
+                                                        outfitHairData.PreferredHairstylesByGrowthState[hairGrowthState] = savedPart.Part;
+                                                        outfitHairData.PreferredHatPresetsByGrowthState[hairGrowthState] = savedPart.Preset;
+                                                    }
+                                                    SetGameSpeed(previousGameSpeed, SetGameSpeedContext.GameStates);
                                                 }
                                                 simDescription.CreatedSim?.RemoveFromWorld();
                                                 AlarmManager.Global.AddAlarm(1f, TimeUnit.Minutes, () =>

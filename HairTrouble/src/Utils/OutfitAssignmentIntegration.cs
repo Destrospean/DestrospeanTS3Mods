@@ -656,20 +656,17 @@ namespace Destrospean.Utils.HairTrouble
                     simDescription.FirstName = "HairTrouble_TempSim";
                     simDescription.SetHairGrowthState(selectedHairGrowthState);
                     var previousGameSpeed = CurrentGameSpeed;
-                    ActionTask.Start(() =>
+                    if (runInternalCallback(true, false, simDescription.CreatedSim, simDescription.CreatedSim, out var specialOutfitKey))
+                    {
+                        if (!SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.TryGetValue(specialOutfitKey, out var outfitHairData))
                         {
-                            if (runInternalCallback(true, false, simDescription.CreatedSim, simDescription.CreatedSim, out var specialOutfitKey))
-                            {
-                                if (!SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.TryGetValue(specialOutfitKey, out var outfitHairData))
-                                {
-                                    outfitHairData = SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState[specialOutfitKey] = new SimHairGrowth.OutfitHairData(0uL, ResourceKey.kInvalidResourceKey, OutfitCategories.None, 0);
-                                }
-                                var savedPart = OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey].Parts.Find(x => x.Part.BodyType == BodyTypes.Hair);
-                                outfitHairData.PreferredHairstylesByGrowthState[selectedHairGrowthState] = savedPart.Part;
-                                outfitHairData.PreferredHatPresetsByGrowthState[selectedHairGrowthState] = savedPart.Preset;
-                                SetGameSpeed(previousGameSpeed, SetGameSpeedContext.GameStates);
-                            }
-                        });
+                            outfitHairData = SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState[specialOutfitKey] = new SimHairGrowth.OutfitHairData(0uL, ResourceKey.kInvalidResourceKey, OutfitCategories.None, 0);
+                        }
+                        var savedPart = OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey].Parts.Find(x => x.Part.BodyType == BodyTypes.Hair);
+                        outfitHairData.PreferredHairstylesByGrowthState[selectedHairGrowthState] = savedPart.Part;
+                        outfitHairData.PreferredHatPresetsByGrowthState[selectedHairGrowthState] = savedPart.Preset;
+                        SetGameSpeed(previousGameSpeed, SetGameSpeedContext.GameStates);
+                    }
                     simDescription.CreatedSim?.RemoveFromWorld();
                     AlarmManager.Global.AddAlarm(1f, TimeUnit.Minutes, () =>
                         {
