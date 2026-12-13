@@ -406,11 +406,7 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Services
             {
                 return true;
             }
-            if (sim.DeathStyle != 0)
-            {
-                return true;
-            }
-            return false;
+            return sim.DeathStyle != 0;
         }
 
         public override void UpdateCreatedSim(Sim sim)
