@@ -252,7 +252,7 @@ namespace Sims3.Gameplay.Abstracts.Destrospean.ExpandedHouseholdStaff
                         ParserFunctions.TryParseEnum(buffTriggerElement.GetAttribute("AddBuff"), out motiveBuffTrigger.mAddBuff, BuffNames.Undefined);
                         ParserFunctions.TryParseCommaSeparatedList(buffTriggerElement.GetAttribute("RemoveBuff"), out motiveBuffTrigger.mRemoveBuff, BuffNames.Undefined);
                         var customClassAttribute = buffTriggerElement.GetAttribute("CustomClass");
-                        motiveBuffTrigger.mCustomClass = customClassAttribute.Length > 0 ? typeof(Motive).GetMethod(customClassAttribute) : null;
+                        motiveBuffTrigger.mCustomClass = customClassAttribute.Length == 0 ? null : typeof(Motive).GetMethod(customClassAttribute);
                         buffTriggers.Add(motiveBuffTrigger);
                     }
                     var motiveTuning = new MotiveTuning(commodityKind, universal, insatiable, ageSpeciesSpecificity, worldRestrictionType, worldRestrictionWorldTypes, worldRestrictionWorldNames, traitSpecificity, new DesireCurve(coordinates), decayType, decayValue, motiveSatisfactionCurve, motiveDecayCurve, moodContributionCurve, ParserFunctions.ParseBool(tuningElement.GetAttribute("hasDefaultValue")), ParserFunctions.ParseFloat(tuningElement.GetAttribute("initialMin"), -100f), ParserFunctions.ParseFloat(tuningElement.GetAttribute("initialMax"), 100f), ParserFunctions.ParseFloat(tuningElement.GetAttribute("timeRandomness"), 0f), buffTriggers, addIfUniversalOnLoadFixUp);
