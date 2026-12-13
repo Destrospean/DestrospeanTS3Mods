@@ -91,7 +91,7 @@ namespace Sims3.Gameplay.Abstracts.Destrospean.ExpandedHouseholdStaff
                             {
                                 Instance.mServiceType = ServiceType.Butler;
                                 Target.ClaimOwnership(simActiveOnLot, bedData);
-                                Instance.mServiceType = default(ServiceType);
+                                Instance.mServiceType = default;
                                 break;
                             }
                         }
@@ -139,7 +139,7 @@ namespace Sims3.Gameplay.Abstracts.Destrospean.ExpandedHouseholdStaff
             }
         }
 
-        public override ServiceType ServiceType => mServiceType == default(ServiceType) ? (ServiceType)(DerivedType.GetProperty("ServiceTypeStatic")?.GetValue(null, null) ?? ServiceTypeStatic) : mServiceType;
+        public override ServiceType ServiceType => mServiceType == default ? (ServiceType)(DerivedType.GetProperty("ServiceTypeStatic")?.GetValue(null, null) ?? ServiceTypeStatic) : mServiceType;
 
         public static ServiceType ServiceTypeStatic => ServiceType.None;
 
