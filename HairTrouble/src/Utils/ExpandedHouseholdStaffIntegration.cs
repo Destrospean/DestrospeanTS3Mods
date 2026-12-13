@@ -267,7 +267,7 @@ namespace Destrospean.Utils.HairTrouble
                     {
                         continue;
                     }
-                    var specialOutfitKey = OutfitAssignmentUtils.OutfitAssignmentGlobalPrefix + node.Attributes?["uniformKey"].Value;
+                    var specialOutfitKey = OutfitAssignmentUtils.OutfitAssignmentGlobalPrefix + node.Attributes?["uniformKey"]?.Value;
                     if (string.IsNullOrEmpty(specialOutfitKey) || !OutfitAssignmentUtils.AssignedOutfits.ContainsKey(specialOutfitKey))
                     {
                         continue;
@@ -278,13 +278,13 @@ namespace Destrospean.Utils.HairTrouble
                         HairGrowthStates hairGrowthState;
                         try
                         {
-                            hairGrowthState = (HairGrowthStates)Enum.Parse(typeof(HairGrowthStates), node.Attributes?["growthState"].Value ?? "");
+                            hairGrowthState = (HairGrowthStates)Enum.Parse(typeof(HairGrowthStates), hairstyleNode.Attributes?["growthState"]?.Value ?? "");
                         }
                         catch (ArgumentException)
                         {
                             continue;
                         }
-                        SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState[specialOutfitKey].PreferredHairstylesByGrowthState[hairGrowthState] = new CASPart(ResourceKey.FromString(node.Attributes?["partKey"].Value));
+                        SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState[specialOutfitKey].PreferredHairstylesByGrowthState[hairGrowthState] = new CASPart(ResourceKey.FromString(hairstyleNode.Attributes?["partKey"]?.Value));
                         SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState[specialOutfitKey].PreferredHatPresetsByGrowthState[hairGrowthState] = WrapInnerXmlAsDocument(hairstyleNode);
                     }
                 }
