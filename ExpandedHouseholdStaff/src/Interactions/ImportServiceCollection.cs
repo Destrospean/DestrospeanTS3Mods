@@ -4,6 +4,7 @@ using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.Autonomy;
 using Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Services;
+using Sims3.Gameplay.Destrospean.Utils;
 using Sims3.Gameplay.Interactions;
 using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
@@ -40,15 +41,17 @@ namespace Destrospean.ExpandedHouseholdStaff.Interactions
 
         public override bool Run()
         {
-            FileUtils.Singleton.ImportFromFile();
-            foreach (var profile in ServiceUtils.ServiceProfiles)
-            {
-                if (!ServiceUtils.CustomInstances.ContainsKey(profile.Name))
+            return !DebugUtils.TryDisplayScriptError(() =>
                 {
-                    CustomService.Init(profile);
-                }
-            }
-            return true;
+                    FileUtils.Singleton.ImportFromFile();
+                    foreach (var profile in ServiceUtils.ServiceProfiles)
+                    {
+                        if (!ServiceUtils.CustomInstances.ContainsKey(profile.Name))
+                        {
+                            CustomService.Init(profile);
+                        }
+                    }
+                });
         }
     }
 }
