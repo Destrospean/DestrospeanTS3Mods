@@ -181,7 +181,7 @@
                         ":BabysittingService": "Cuidar de bebés, infantes y niños"
                         ":RequireBeInSameRoom": "Debe estar en la misma habitación que los bebés, infantes y niños"
                         ":PreventSocialization": "Prevenir interacción social"
-                        ":CanBeAskedToCook": "Can Be Asked to Cook"
+                        ":CanBeAskedToCook": "Se le puede pedir que cocine"
                     "/Enabled":
                         ":True": "Verdadero"
                         ":False": "Falso"
@@ -407,20 +407,20 @@
                 ":Path": "Personal del hogar expandido..."
                 ":Name": "Eliminar colecciones de servicios"
             "/AskToCook":
-                ":Path": "Ask {0.String} to Cook..."
+                ":Path": "Pedirle a {0.String} que cocine..."
                 "/Paths":
-                    ":Single": "Single Serving..."
-                    ":Group": "Group Serving..."
-                    ":Dessert": "Dessert..."
-                    ":Pet": "Pet Food..."
+                    ":Single": "Plato individual..."
+                    ":Group": "Plato grupal..."
+                    ":Dessert": "Postre..."
+                    ":Pet": "Comida para mascotas..."
         "/Services":
             "/CustomService":
                 ":RequestService": "Contratar {0.String}"
                 ":ServiceRequested": "Gracias por la llamada. Llegaré lo antes posible."
                 ":ServiceCancelled": "El servicio de {0.String} ha sido cancelado."
                 ":ServiceCancelledWhileActive": "Ya hemos enviado un {0.String} hoy, pero hemos cancelado su servicio recurrente."
-                ":NotEnoughFunds": "No tienes fondos suficientes para pagar el {0.String}."
+                ":NotEnoughFunds": "No tienes fondos suficientes para pagar {0.String}."
                 ":WeeklyPayment": "Me llevo mi salario semanal de {0.Money}. Que tenga buen día."
                 "/SetUnsetServiceBed":
-                    ":SetInteractionName": "Fijar como cama de {1.String} {0.SimFirstName}"
-                    ":UnsetInteractionName": "Dejar de ser la cama de {1.String} {0.SimFirstName}"
+                    ":SetInteractionName": "Fijar cama: {1.String} {0.SimFirstName}"
+                    ":UnsetInteractionName": "Quitar cama: {1.String} {0.SimFirstName}"
