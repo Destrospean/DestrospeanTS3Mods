@@ -110,7 +110,7 @@ namespace Destrospean.Utils
 
         public static void RemoveEnumValue<T>(string key) where T : struct
         {
-            if (ParserFunctions.sCaseInsensitiveEnumParsers.TryGetValue(typeof(T), out var caseInsensitiveEnumParser) && caseInsensitiveEnumParser.mLookup.ContainsKey(key.ToLowerInvariant()))
+            if (ParserFunctions.sCaseInsensitiveEnumParsers.TryGetValue(typeof(T), out var caseInsensitiveEnumParser))
             {
                 caseInsensitiveEnumParser.mLookup.Remove(key.ToLowerInvariant());
             }

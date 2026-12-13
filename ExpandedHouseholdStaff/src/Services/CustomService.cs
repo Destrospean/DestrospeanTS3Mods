@@ -234,10 +234,7 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Services
                             }
                         }
                         service.RemoveOutputs();
-                        if (MotiveTuning.sTuning.ContainsKey((int)profile.ServiceMotive))
-                        {
-                            MotiveTuning.sTuning.Remove((int)profile.ServiceMotive);
-                        }
+                        MotiveTuning.sTuning.Remove((int)profile.ServiceMotive);
                         CommonUtils.RemoveEnumValue<CommodityKind>("Be" + profile.Name);
                         var activeTopic = profile.Name + " Service";
                         foreach (var action in profile.Actions)
