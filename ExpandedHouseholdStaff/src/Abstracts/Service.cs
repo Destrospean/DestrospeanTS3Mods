@@ -222,39 +222,32 @@ namespace Sims3.Gameplay.Abstracts.Destrospean.ExpandedHouseholdStaff
                     ParserFunctions.TryParseEnum(tuningElement.GetAttribute("decayType"), out var decayType, DecayType.DecayFromAutoSatisfy);
                     var decayValue = ParserFunctions.ParseFloat(tuningElement.GetAttribute("decayValue"), 0f);
                     decayValue = MotiveTuning.HackToFixupCertainMotiveDecayRates(commodityKind, decayValue);
-                    var initialMin = ParserFunctions.ParseFloat(tuningElement.GetAttribute("initialMin"), -100f);
-                    var initialMax = ParserFunctions.ParseFloat(tuningElement.GetAttribute("initialMax"), 100f);
-                    var timeRandomness = ParserFunctions.ParseFloat(tuningElement.GetAttribute("timeRandomness"), 0f);
-                    var hasDefaultValue = ParserFunctions.ParseBool(tuningElement.GetAttribute("hasDefaultValue"));
                     var intensity = ParserFunctions.ParseInt(tuningElement.GetAttribute("intensity"), 1);
                     var intensityElements = motiveElement.GetElementsByTagName("Intensity");
                     var pointElements = ((XmlElement)intensityElements[0]).GetElementsByTagName("Point");
-                    var count = pointElements.Count;
-                    var coordinates = new Vector2[count];
+                    var coordinates = new Vector2[pointElements.Count];
                     var index = 0;
                     foreach (XmlElement pointElement in pointElements)
                     {
-                        var x = ParserFunctions.ParseFloat(pointElement.GetAttribute("x"), 0f);
-                        var y = ParserFunctions.ParseFloat(pointElement.GetAttribute("y"), 0f) * intensity;
-                        var vector = new Vector2(x, y);
-                        coordinates[index] = vector;
-                        index++;
+                        coordinates[index++] = new Vector2(ParserFunctions.ParseFloat(pointElement.GetAttribute("x"), 0f), ParserFunctions.ParseFloat(pointElement.GetAttribute("y"), 0f) * intensity);
                     }
-                    var curve = new DesireCurve(coordinates);
-                    var motiveSatisfactionCurve = new MotiveSatisfactionCurve();
-                    motiveSatisfactionCurve.Loops = true;
-                    Curve autoSatisfyCurve = motiveSatisfactionCurve;
-                    MotiveTuning.ParseCurve(motiveElement, "AutoSatisfy", autoSatisfyCurve);
+                    var motiveSatisfactionCurve = new MotiveSatisfactionCurve
+                    {
+                        Loops = true
+                    };
+                    MotiveTuning.ParseCurve(motiveElement, "AutoSatisfy", motiveSatisfactionCurve);
                     var motiveDecayCurve = motiveSatisfactionCurve.GetMotiveDecayCurve();
                     var moodContributionCurve = new Curve();
                     MotiveTuning.ParseCurve(motiveElement, "MoodContribution", moodContributionCurve);
                     var buffTriggers = new List<MotiveTuning.MotiveBuffTrigger>();
-                    foreach (XmlElement buffTriggerElement in  ((XmlElement)motiveElement.GetElementsByTagName("MotiveBuffs")[0]).GetElementsByTagName("BuffTrigger"))
+                    foreach (XmlElement buffTriggerElement in ((XmlElement)motiveElement.GetElementsByTagName("MotiveBuffs")[0]).GetElementsByTagName("BuffTrigger"))
                     {
-                        var motiveBuffTrigger = new MotiveTuning.MotiveBuffTrigger();
-                        motiveBuffTrigger.mTriggerValueStart = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("TriggerValueStart"), -1000f);
-                        motiveBuffTrigger.mTriggerValueEnd = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("TriggerValueEnd"), -1000f);
-                        motiveBuffTrigger.mDecay = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("Decay"), 0f);
+                        var motiveBuffTrigger = new MotiveTuning.MotiveBuffTrigger
+                        {
+                            mTriggerValueStart = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("TriggerValueStart"), -1000f),
+                            mTriggerValueEnd = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("TriggerValueEnd"), -1000f),
+                            mDecay = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("Decay"), 0f)
+                        };
                         motiveBuffTrigger.mDecay = MotiveTuning.HackToFixupCertainMotiveDecayRates(commodityKind, motiveBuffTrigger.mDecay);
                         ParserFunctions.TryParseEnum(buffTriggerElement.GetAttribute("AddBuff"), out motiveBuffTrigger.mAddBuff, BuffNames.Undefined);
                         ParserFunctions.TryParseCommaSeparatedList(buffTriggerElement.GetAttribute("RemoveBuff"), out motiveBuffTrigger.mRemoveBuff, BuffNames.Undefined);
@@ -262,7 +255,7 @@ namespace Sims3.Gameplay.Abstracts.Destrospean.ExpandedHouseholdStaff
                         motiveBuffTrigger.mCustomClass = customClassAttribute.Length > 0 ? typeof(Motive).GetMethod(customClassAttribute) : null;
                         buffTriggers.Add(motiveBuffTrigger);
                     }
-                    var motiveTuning = new MotiveTuning(commodityKind, universal, insatiable, ageSpeciesSpecificity, worldRestrictionType, worldRestrictionWorldTypes, worldRestrictionWorldNames, traitSpecificity, curve, decayType, decayValue, motiveSatisfactionCurve, motiveDecayCurve, moodContributionCurve, hasDefaultValue, initialMin, initialMax, timeRandomness, buffTriggers, addIfUniversalOnLoadFixUp);
+                    var motiveTuning = new MotiveTuning(commodityKind, universal, insatiable, ageSpeciesSpecificity, worldRestrictionType, worldRestrictionWorldTypes, worldRestrictionWorldNames, traitSpecificity, new DesireCurve(coordinates), decayType, decayValue, motiveSatisfactionCurve, motiveDecayCurve, moodContributionCurve, ParserFunctions.ParseBool(tuningElement.GetAttribute("hasDefaultValue")), ParserFunctions.ParseFloat(tuningElement.GetAttribute("initialMin"), -100f), ParserFunctions.ParseFloat(tuningElement.GetAttribute("initialMax"), 100f), ParserFunctions.ParseFloat(tuningElement.GetAttribute("timeRandomness"), 0f), buffTriggers, addIfUniversalOnLoadFixUp);
                     if (!MotiveTuning.sTuning.TryGetValue((int)commodityKind, out var motiveTunings))
                     {
                         motiveTunings = MotiveTuning.sTuning[(int)commodityKind] = new List<MotiveTuning>();
