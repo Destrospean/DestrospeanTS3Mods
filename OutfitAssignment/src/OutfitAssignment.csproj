@@ -62,7 +62,6 @@
     <Compile Include="Interactions\ExtendAssignedOutfitToInteraction.cs" />
     <Compile Include="Interactions\UnassignOutfitToInteraction.cs" />
     <Compile Include="NRaasMasterControllerIntegration.cs" />
-    <Compile Include="ActionTask.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="mscorlib">

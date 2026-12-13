@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using Destrospean.Misc;
 using Destrospean.UI.Dialogs;
 using Destrospean.Utils;
 using Destrospean.Utils.ExpandedHouseholdStaff;
@@ -13,7 +12,6 @@ using Sims3.Gameplay.Interactions;
 using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
 using Sims3.SimIFace.CAS;
-using static Sims3.Gameplay.Gameflow;
 using ObjectPickerDialog = Destrospean.UI.Dialogs.ObjectPickerDialog;
 
 namespace Destrospean.ExpandedHouseholdStaff.Interactions
@@ -110,7 +108,6 @@ namespace Destrospean.ExpandedHouseholdStaff.Interactions
                                                 simDescription.AddAssignedOutfit(OutfitAssignmentUtils.AssignedOutfits[outfitAssignment.SpecialOutfitKey], specialOutfitKey);
                                                 preSelectedPartOverrides = OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey].PartOverrides.ToArray();
                                             }
-                                            var previousGameSpeed = CurrentGameSpeed;
                                             if (OutfitExtensions.EditSpecialOutfit(simDescription.CreatedSim, specialOutfitKey))
                                             {
                                                 OutfitAssignmentUtils.AssignOutfitToService(null, specialOutfitKey, profiles[0], simDescription);
@@ -118,7 +115,6 @@ namespace Destrospean.ExpandedHouseholdStaff.Interactions
                                                 {
                                                     OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey].PartOverrides = new List<BodyTypes>(partOverrides);
                                                 }
-                                                SetGameSpeed(previousGameSpeed, SetGameSpeedContext.GameStates);
                                             }
                                             simDescription.CreatedSim?.RemoveFromWorld();
                                             AlarmManager.Global.AddAlarm(1f, TimeUnit.Minutes, () =>
@@ -126,7 +122,6 @@ namespace Destrospean.ExpandedHouseholdStaff.Interactions
                                                     Household.TouristHousehold.RemoveTemporary(simDescription);
                                                     simDescription.Dispose();
                                                 }, "Remove SimDescription: " + simDescription.SimDescriptionId, AlarmType.AlwaysPersisted, simDescription);
-                                            SetGameSpeed(Gameflow.GameSpeed.Pause, SetGameSpeedContext.GameStates);
                                             listenerAction = ListenerAction.Remove;
                                         });
                                     return listenerAction;

@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using Destrospean.Enums.HairTrouble;
 using Destrospean.HairTrouble;
 using Destrospean.UI.Dialogs;
-using OutfitAssignment::Destrospean.Misc;
 using OutfitAssignment::Destrospean.OutfitAssignment;
 using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
@@ -16,7 +15,6 @@ using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
 using Sims3.SimIFace.CAS;
 using Sims3.SimIFace.CustomContent;
-using static Sims3.Gameplay.Gameflow;
 using AssignOutfitToInteraction_Original = OutfitAssignment::Destrospean.OutfitAssignment.Interactions.AssignOutfitToInteraction;
 using CopyAssignedOutfitToInteraction_Original = OutfitAssignment::Destrospean.OutfitAssignment.Interactions.CopyAssignedOutfitToInteraction;
 using CopyOutfitAssignmentToSim_Original = OutfitAssignment::Destrospean.OutfitAssignment.Interactions.CopyOutfitAssignmentToSim;
@@ -655,7 +653,6 @@ namespace Destrospean.Utils.HairTrouble
                     }
                     simDescription.FirstName = "HairTrouble_TempSim";
                     simDescription.SetHairGrowthState(selectedHairGrowthState);
-                    var previousGameSpeed = CurrentGameSpeed;
                     if (runInternalCallback(true, false, simDescription.CreatedSim, simDescription.CreatedSim, out var specialOutfitKey))
                     {
                         if (!SimHairGrowth.PreferredHairstylesBySpecialOutfitAndGrowthState.TryGetValue(specialOutfitKey, out var outfitHairData))
@@ -665,7 +662,6 @@ namespace Destrospean.Utils.HairTrouble
                         var savedPart = OutfitAssignmentUtils.AssignedOutfits[specialOutfitKey].Parts.Find(x => x.Part.BodyType == BodyTypes.Hair);
                         outfitHairData.PreferredHairstylesByGrowthState[selectedHairGrowthState] = savedPart.Part;
                         outfitHairData.PreferredHatPresetsByGrowthState[selectedHairGrowthState] = savedPart.Preset;
-                        SetGameSpeed(previousGameSpeed, SetGameSpeedContext.GameStates);
                     }
                     simDescription.CreatedSim?.RemoveFromWorld();
                     AlarmManager.Global.AddAlarm(1f, TimeUnit.Minutes, () =>
@@ -673,7 +669,6 @@ namespace Destrospean.Utils.HairTrouble
                             Household.TouristHousehold.RemoveTemporary(simDescription);
                             simDescription.Dispose();
                         }, "Remove SimDescription: " + simDescription.SimDescriptionId, AlarmType.AlwaysPersisted, simDescription);
-                    SetGameSpeed(Gameflow.GameSpeed.Pause, SetGameSpeedContext.GameStates);
                     return ListenerAction.Remove;
                 });
             Household.CreateTouristHousehold();

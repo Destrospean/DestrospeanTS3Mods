@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Destrospean.Misc;
 using Destrospean.OutfitAssignment.UI.Columns;
 using Destrospean.Utils;
 using Sims3.Gameplay.Abstracts;
@@ -15,7 +14,6 @@ using Sims3.SimIFace.CAS;
 using Sims3.SimIFace.CustomContent;
 using Sims3.UI;
 using ComboSelectionDialog = Destrospean.OutfitAssignment.UI.Dialogs.ComboSelectionDialog;
-using Gameflow = Sims3.Gameplay.Gameflow;
 using ObjectPickerDialog = Destrospean.OutfitAssignment.UI.Dialogs.ObjectPickerDialog;
 
 namespace Destrospean.OutfitAssignment.Interactions
@@ -192,18 +190,13 @@ namespace Destrospean.OutfitAssignment.Interactions
                     {
                         return ListenerAction.Keep;
                     }
-                    var previousGameSpeed = Gameflow.CurrentGameSpeed;
-                    if (runInternalCallback(true, false, simDescription.CreatedSim, simDescription.CreatedSim))
-                    {
-                        Gameflow.SetGameSpeed(previousGameSpeed, Gameflow.SetGameSpeedContext.GameStates);
-                    }
+                    runInternalCallback(true, false, simDescription.CreatedSim, simDescription.CreatedSim);
                     simDescription.CreatedSim?.RemoveFromWorld();
                     AlarmManager.Global.AddAlarm(1, TimeUnit.Minutes, () =>
                         {
                             Household.TouristHousehold.RemoveTemporary(simDescription);
                             simDescription.Dispose();
                         }, "Remove SimDescription: " + simDescription.SimDescriptionId, AlarmType.AlwaysPersisted, simDescription);
-                    Gameflow.SetGameSpeed(Sims3.SimIFace.Gameflow.GameSpeed.Pause, Gameflow.SetGameSpeedContext.GameStates);
                     return ListenerAction.Remove;
                 });
             Household.CreateTouristHousehold();

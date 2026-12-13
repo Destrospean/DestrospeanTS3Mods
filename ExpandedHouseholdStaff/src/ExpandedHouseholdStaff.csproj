@@ -39,9 +39,6 @@
     <BaseIntermediateOutputPath>..\build\obj\</BaseIntermediateOutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\..\Common\src\Misc\ActionTask.cs">
-      <Link>Misc\ActionTask.cs</Link>
-    </Compile>
     <Compile Include="..\..\Common\src\UI\Columns\InventoryObjectCreationParameters\InventoryObjectCountColumn.cs">
       <Link>UI\Columns\InventoryObjectCreationParameters\InventoryObjectCountColumn.cs</Link>
     </Compile>
