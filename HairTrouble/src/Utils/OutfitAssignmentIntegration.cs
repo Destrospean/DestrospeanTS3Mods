@@ -20,6 +20,7 @@ using CopyAssignedOutfitToInteraction_Original = OutfitAssignment::Destrospean.O
 using CopyOutfitAssignmentToSim_Original = OutfitAssignment::Destrospean.OutfitAssignment.Interactions.CopyOutfitAssignmentToSim;
 using EditAssignedOutfit_Original = OutfitAssignment::Destrospean.OutfitAssignment.Interactions.EditAssignedOutfit;
 using SimListDialog = OutfitAssignment::Destrospean.UI.Dialogs.SimListDialog;
+using Tuning = OutfitAssignment::Sims3.Gameplay.Destrospean.OutfitAssignment;
 
 namespace Destrospean.Utils.HairTrouble
 {
@@ -662,7 +663,10 @@ namespace Destrospean.Utils.HairTrouble
                     {
                         return ListenerAction.Keep;
                     }
-                    simDescription.TurnIntoMannequin();
+                    if (Tuning.kUseMannequinsForPlanningGlobalOutfits)
+                    {
+                        simDescription.TurnIntoMannequin();
+                    }
                     simDescription.FirstName = "HairTrouble_TempSim";
                     simDescription.SetHairGrowthState(selectedHairGrowthState);
                     if (runInternalCallback(true, false, simDescription.CreatedSim, simDescription.CreatedSim, out var specialOutfitKey))

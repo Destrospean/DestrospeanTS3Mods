@@ -6,6 +6,7 @@ using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.Autonomy;
 using Sims3.Gameplay.CAS;
+using Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff;
 using Sims3.Gameplay.Destrospean.Utils;
 using Sims3.Gameplay.EventSystem;
 using Sims3.Gameplay.Interactions;
@@ -92,7 +93,10 @@ namespace Destrospean.ExpandedHouseholdStaff.Interactions
                                             {
                                                 return;
                                             }
-                                            simDescription.TurnIntoMannequin();
+                                            if (Settings.kUseMannequinsForPlanningUniforms)
+                                            {
+                                                simDescription.TurnIntoMannequin();
+                                            }
                                             var specialOutfitKey = simDescription.GetGlobalAssignedOutfitPrefix() + profiles[0].Name;
                                             BodyTypes[] preSelectedPartOverrides = null;
                                             if (simDescription.TryGetGlobalOutfitAssignment(profiles[0], out var outfitAssignment))

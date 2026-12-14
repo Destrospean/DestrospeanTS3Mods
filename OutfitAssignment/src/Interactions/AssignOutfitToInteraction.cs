@@ -16,6 +16,7 @@ using Sims3.SimIFace.CustomContent;
 using Sims3.UI;
 using ComboSelectionDialog = Destrospean.UI.Dialogs.ComboSelectionDialog;
 using ObjectPickerDialog = Destrospean.UI.Dialogs.ObjectPickerDialog;
+using Tuning = Sims3.Gameplay.Destrospean.OutfitAssignment;
 
 namespace Destrospean.OutfitAssignment.Interactions
 {
@@ -183,7 +184,10 @@ namespace Destrospean.OutfitAssignment.Interactions
                     {
                         return ListenerAction.Keep;
                     }
-                    simDescription.TurnIntoMannequin();
+                    if (Tuning.kUseMannequinsForPlanningGlobalOutfits)
+                    {
+                        simDescription.TurnIntoMannequin();
+                    }
                     runInternalCallback(true, false, simDescription.CreatedSim, simDescription.CreatedSim);
                     simDescription.CreatedSim?.RemoveFromWorld();
                     AlarmManager.Global.AddAlarm(1, TimeUnit.Minutes, () =>

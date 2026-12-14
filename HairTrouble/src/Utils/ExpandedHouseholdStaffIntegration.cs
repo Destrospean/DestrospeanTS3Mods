@@ -9,6 +9,7 @@ using Destrospean.HairTrouble;
 using Destrospean.UI.Dialogs;
 using ExpandedHouseholdStaff::Destrospean.Misc;
 using ExpandedHouseholdStaff::Destrospean.Utils.ExpandedHouseholdStaff;
+using ExpandedHouseholdStaff::Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff;
 using ExpandedHouseholdStaff::Sims3.Gameplay.Interfaces.Destrospean.ExpandedHouseholdStaff;
 using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
@@ -183,7 +184,10 @@ namespace Destrospean.Utils.HairTrouble
                                                 {
                                                     return;
                                                 }
-                                                simDescription.TurnIntoMannequin();
+                                                if (Settings.kUseMannequinsForPlanningUniforms)
+                                                {
+                                                    simDescription.TurnIntoMannequin();
+                                                }
                                                 simDescription.FirstName = "HairTrouble_TempSim";
                                                 simDescription.SetHairGrowthState(hairGrowthState);
                                                 var specialOutfitKey = simDescription.GetGlobalAssignedOutfitPrefix() + profiles[0].Name;

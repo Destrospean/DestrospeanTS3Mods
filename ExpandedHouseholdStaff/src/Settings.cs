@@ -12,5 +12,8 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff
 
         [Tunable]
         public static bool kShowAdvancedOutputDialogs;
+        
+        [Tunable]
+        public static bool kUseMannequinsForPlanningUniforms = true;
     }
 }

@@ -9,5 +9,8 @@ namespace Sims3.Gameplay.Destrospean
 
         [Tunable]
         public static bool kPickRandomOutfitIndex;
+        
+        [Tunable]
+        public static bool kUseMannequinsForPlanningGlobalOutfits = true;
     }
 }
