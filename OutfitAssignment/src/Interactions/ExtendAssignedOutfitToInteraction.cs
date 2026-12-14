@@ -1,8 +1,10 @@
 ﻿using System;
+using Destrospean.Utils;
 using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.Autonomy;
 using Sims3.Gameplay.Interactions;
+using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
 
 namespace Destrospean.OutfitAssignment.Interactions
@@ -18,20 +20,20 @@ namespace Destrospean.OutfitAssignment.Interactions
             public override string GetInteractionName(Sim actor, GameObject target, InteractionObjectPair iop)
             {
                 var targetSim = IsGlobal ? null : target as Sim ?? actor;
-                return Common.Localize(targetSim != null && targetSim.IsFemale, kLocalizationKey + ":Name");
+                return Localization.LocalizeString(targetSim != null && targetSim.IsFemale, sLocalizationKey + ":Name");
             }
 
             public override string[] GetPath(bool isFemale)
             {
-                var basePath = Common.Localize(isFemale, kLocalizationKey + "/Paths:Base");
+                var basePath = Localization.LocalizeString(isFemale, sLocalizationKey + "/Paths:Base");
                 return TargetIsSim ? new[]
-                {
-                    basePath
-                } : new[]
-                {
-                    basePath,
-                    Common.Localize(isFemale, kLocalizationKey + "/Paths:" + (IsGlobal ? "Global" : "Individual"))
-                };
+                    {
+                        basePath
+                    } : new[]
+                    {
+                        basePath,
+                        Localization.LocalizeString(isFemale, sLocalizationKey + "/Paths:" + (IsGlobal ? "Global" : "Individual"))
+                    };
             }
 
             public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
@@ -41,9 +43,9 @@ namespace Destrospean.OutfitAssignment.Interactions
             }
         }
         
-        protected const string kCopyAssignedOutfitMiscellaneousLocalizationKey = "/Interactions/CopyAssignedOutfitToInteraction/Miscellaneous";
+        protected static readonly string sCopyAssignedOutfitMiscellaneousLocalizationKey = typeof(CopyAssignedOutfitToInteraction).GetLocalizationKey() + "/Miscellaneous";
         
-        protected const string kLocalizationKey = "/Interactions/ExtendAssignedOutfitToInteraction";
+        protected static readonly string sLocalizationKey = typeof(ExtendAssignedOutfitToInteraction).GetLocalizationKey();
         
         public static InteractionDefinition GlobalOutfitSingleton = new Definition
             {
@@ -68,7 +70,7 @@ namespace Destrospean.OutfitAssignment.Interactions
             while (true)
             {
                 var targetSim = isGlobal ? null : target as Sim ?? actor;
-                if (!InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var sourceInteractionInstanceTypes, Array.FindAll(InteractionInstanceTypeUtils.InteractionInstanceTypes, x => OutfitAssignmentUtils.OutfitAssignments.Exists(y => (y.SimDescription == null && targetSim.GetSimDescription() == null || y.SimDescription != null && targetSim.GetSimDescription() != null && y.SimDescription.SimDescriptionId == targetSim.GetSimDescription().SimDescriptionId) && (targetSim != null || y.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix())) && y.InteractionInstanceType == x.FullName)), Common.Localize(kCopyAssignedOutfitMiscellaneousLocalizationKey + ":SelectSourceNamespace"), Common.Localize(kCopyAssignedOutfitMiscellaneousLocalizationKey + ":SelectSourceInteraction")))
+                if (!InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var sourceInteractionInstanceTypes, Array.FindAll(InteractionInstanceTypeUtils.InteractionInstanceTypes, x => OutfitAssignmentUtils.OutfitAssignments.Exists(y => (y.SimDescription == null && targetSim.GetSimDescription() == null || y.SimDescription != null && targetSim.GetSimDescription() != null && y.SimDescription.SimDescriptionId == targetSim.GetSimDescription().SimDescriptionId) && (targetSim != null || y.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix())) && y.InteractionInstanceType == x.FullName)), Localization.LocalizeString(sCopyAssignedOutfitMiscellaneousLocalizationKey + ":SelectSourceNamespace"), Localization.LocalizeString(sCopyAssignedOutfitMiscellaneousLocalizationKey + ":SelectSourceInteraction")))
                 {
                     if (isGlobal)
                     {
@@ -76,6 +78,8 @@ namespace Destrospean.OutfitAssignment.Interactions
                     }
                     return true;
                 }
+                InteractionInstanceTypeUtils.CallbackTypes? entryCallbackType = null;
+                InteractionInstanceTypeUtils.CallbackTypes? exitCallbackType = null;
                 var specialOutfitKey = "";
                 foreach (var interactionInstanceType in sourceInteractionInstanceTypes)
                 {
@@ -85,11 +89,12 @@ namespace Destrospean.OutfitAssignment.Interactions
                         {
                             return AssignOutfitToInteraction.NotifyMultipleOutfitsFound(targetSim, targetSim ?? actor, isGlobal);
                         }
+                        entryCallbackType = outfitAssignment.EntryCallbackType;
+                        exitCallbackType = outfitAssignment.ExitCallbackType;
                         specialOutfitKey = outfitAssignment.SpecialOutfitKey;
                     }
                 }
-
-                if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var destinationInteractionInstanceTypes, null, Common.Localize(kCopyAssignedOutfitMiscellaneousLocalizationKey + ":SelectDestinationNamespace"), Common.Localize(kCopyAssignedOutfitMiscellaneousLocalizationKey + ":SelectDestinationInteraction")) && AssignOutfitToInteraction.TryGetEntryCallbackType(targetSim, actor, sourceInteractionInstanceTypes[0], out var entryCallbackType) && AssignOutfitToInteraction.TryGetExitCallbackType(targetSim, actor, sourceInteractionInstanceTypes[0], out var exitCallbackType))
+                if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var destinationInteractionInstanceTypes, null, Localization.LocalizeString(sCopyAssignedOutfitMiscellaneousLocalizationKey + ":SelectDestinationNamespace"), Localization.LocalizeString(sCopyAssignedOutfitMiscellaneousLocalizationKey + ":SelectDestinationInteraction")) && AssignOutfitToInteraction.TryGetEntryCallbackType(targetSim, ref entryCallbackType) && AssignOutfitToInteraction.TryGetExitCallbackType(targetSim, ref exitCallbackType))
                 {
                     foreach (var interactionInstanceType in destinationInteractionInstanceTypes)
                     {

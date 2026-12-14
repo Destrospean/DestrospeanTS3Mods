@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using Destrospean.UI.Dialogs;
+using Destrospean.Utils;
 using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.Autonomy;
 using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Interactions;
+using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
 using Sims3.SimIFace.CAS;
 using Sims3.SimIFace.CustomContent;
@@ -20,20 +23,20 @@ namespace Destrospean.OutfitAssignment.Interactions
             public override string GetInteractionName(Sim actor, GameObject target, InteractionObjectPair iop)
             {
                 var targetSim = target as Sim ?? actor;
-                return Common.Localize(targetSim != null && targetSim.IsFemale, kLocalizationKey + ":Name");
+                return Localization.LocalizeString(targetSim != null && targetSim.IsFemale, sLocalizationKey + ":Name");
             }
 
             public override string[] GetPath(bool isFemale)
             {
-                var basePath = Common.Localize(isFemale, kLocalizationKey + "/Paths:Base");
+                var basePath = Localization.LocalizeString(isFemale, sLocalizationKey + "/Paths:Base");
                 return TargetIsSim ? new[]
-                {
-                    basePath
-                } : new[]
-                {
-                    basePath,
-                    Common.Localize(isFemale, kLocalizationKey + "/Paths:Individual")
-                };
+                    {
+                        basePath
+                    } : new[]
+                    {
+                        basePath,
+                        Localization.LocalizeString(isFemale, sLocalizationKey + "/Paths:Individual")
+                    };
             }
 
             public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
@@ -43,7 +46,7 @@ namespace Destrospean.OutfitAssignment.Interactions
             }
         }
         
-        protected const string kLocalizationKey = "/Interactions/CopyOutfitAssignmentToSim";
+        protected static readonly string sLocalizationKey = typeof(CopyOutfitAssignmentToSim).GetLocalizationKey();
         
         public static InteractionDefinition SimSingleton = new Definition
             {
@@ -56,10 +59,12 @@ namespace Destrospean.OutfitAssignment.Interactions
         {
             var sourceSim = Target as Sim ?? Actor;
             var sourceSpecialOutfitKey = "";
-            if (!Common.ShowSimListDialog(out var destinationSimDescriptions, x => x != sourceSim.SimDescription && OutfitUtils.GetAgePrefix(x.Age, true) == OutfitUtils.GetAgePrefix(sourceSim.SimDescription.Age, true) && x.Gender == sourceSim.SimDescription.Gender && x.Species == sourceSim.SimDescription.Species) || !InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.ConvertAll(Array.FindAll(sourceSim.SimDescription.GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(sourceSim.GetAssignedOutfitPrefix(true))), x => Array.Find(InteractionInstanceTypeUtils.InteractionInstanceTypes, y => y.FullName == x.InteractionInstanceType))))
+            if (!SimListDialog.ShowSimListDialog(out var destinationSimDescriptions, x => x != sourceSim.SimDescription && OutfitUtils.GetAgePrefix(x.Age, true) == OutfitUtils.GetAgePrefix(sourceSim.SimDescription.Age, true) && x.Gender == sourceSim.SimDescription.Gender && x.Species == sourceSim.SimDescription.Species, null, "Destrospean/OutfitAssignment/Dialogs/SimListDialog") || !InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.ConvertAll(Array.FindAll(sourceSim.SimDescription.GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(sourceSim.GetAssignedOutfitPrefix(true))), x => Array.Find(InteractionInstanceTypeUtils.InteractionInstanceTypes, y => y.FullName == x.InteractionInstanceType))))
             {
                 return true;
             }
+            InteractionInstanceTypeUtils.CallbackTypes? entryCallbackType = null;
+            InteractionInstanceTypeUtils.CallbackTypes? exitCallbackType = null;
             foreach (var interactionInstanceType in selectedInteractionInstanceTypes)
             {
                 if (sourceSim.SimDescription.TryGetOutfitAssignment(interactionInstanceType, out var outfitAssignment, Actor.SimDescription) && sourceSpecialOutfitKey != outfitAssignment.SpecialOutfitKey)
@@ -68,10 +73,12 @@ namespace Destrospean.OutfitAssignment.Interactions
                     {
                         return AssignOutfitToInteraction.NotifyMultipleOutfitsFound(sourceSim, sourceSim, false);
                     }
+                    entryCallbackType = outfitAssignment.EntryCallbackType;
+                    exitCallbackType = outfitAssignment.ExitCallbackType;
                     sourceSpecialOutfitKey = outfitAssignment.SpecialOutfitKey;
                 }
             }
-            if (AssignOutfitToInteraction.TryGetEntryCallbackType(sourceSim, Actor, selectedInteractionInstanceTypes[0], out var entryCallbackType) && AssignOutfitToInteraction.TryGetExitCallbackType(sourceSim, Actor, selectedInteractionInstanceTypes[0], out var exitCallbackType))
+            if (AssignOutfitToInteraction.TryGetEntryCallbackType(sourceSim, ref entryCallbackType) && AssignOutfitToInteraction.TryGetExitCallbackType(sourceSim, ref exitCallbackType))
             {
                 foreach (var destinationSimDescription in destinationSimDescriptions)
                 {

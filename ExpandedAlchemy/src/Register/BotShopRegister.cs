@@ -97,10 +97,10 @@ namespace Sims3.Gameplay.Destrospean.ExpandedAlchemy.Register
 			foreach (var objectForSale in mObjectsForSale)
 			{
 				storeItems.Add(new LimitedQuantityStoreItemWithTooltip(objectForSale.GetLocalizedName(), objectForSale.GetValue(), objectForSale, objectForSale.GetThumbnailKey(), objectForSale.GetStoreUiItemId(), CreateObjectCallBack, null, null, 1, objectForSale.CreateTooltip)
-				{
-					SetPurchasedPrice = false,
-					HideQuantity = true
-				});
+					{
+						SetPurchasedPrice = false,
+						HideQuantity = true
+					});
 			}
 			if (Sim.ActiveActor != null)
 			{
@@ -118,10 +118,10 @@ namespace Sims3.Gameplay.Destrospean.ExpandedAlchemy.Register
 					for (var i = 0; i < kMaximumNumberOfPlayerItemsDisplayed && i < consignedObjects.Count; i++)
 					{
 						storeItems.Add(new LimitedQuantityStoreItemWithTooltip(LocalizeString("UserConsignedItem", consignedObjects[i].DisplayName, Sim.ActiveActor.Household.Name), BotShopConsignmentRegisterData.GetRoundedValue(GetValueOfSale(consignedObjects[i], null)), consignedObjects[i].Object, consignedObjects[i].Thumbnail, consignedObjects[i].StoreUIItemID, null, null, null, 0, consignedObjects[i].CreateTooltip)
-						{
-							SetPurchasedPrice = false,
-							HideQuantity = true
-						});
+							{
+								SetPurchasedPrice = false,
+								HideQuantity = true
+							});
 					}
 				}
 			}

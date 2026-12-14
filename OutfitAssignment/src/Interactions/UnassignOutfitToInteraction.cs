@@ -1,8 +1,10 @@
 ﻿using System;
+using Destrospean.Utils;
 using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.Autonomy;
 using Sims3.Gameplay.Interactions;
+using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
 using Queries = Sims3.Gameplay.Queries;
 
@@ -19,20 +21,20 @@ namespace Destrospean.OutfitAssignment.Interactions
             public override string GetInteractionName(Sim actor, GameObject target, InteractionObjectPair iop)
             {
                 var targetSim = IsGlobal ? null : target as Sim ?? actor;
-                return Common.Localize(targetSim != null && targetSim.IsFemale, kLocalizationKey + ":Name");
+                return Localization.LocalizeString(targetSim != null && targetSim.IsFemale, sLocalizationKey + ":Name");
             }
 
             public override string[] GetPath(bool isFemale)
             {
-                var basePath = Common.Localize(isFemale, kLocalizationKey + "/Paths:Base");
+                var basePath = Localization.LocalizeString(isFemale, sLocalizationKey + "/Paths:Base");
                 return TargetIsSim ? new[]
-                {
-                    basePath
-                } : new[]
-                {
-                    basePath,
-                    Common.Localize(isFemale, kLocalizationKey + "/Paths:" + (IsGlobal ? "Global" : "Individual"))
-                };
+                    {
+                        basePath
+                    } : new[]
+                    {
+                        basePath,
+                        Localization.LocalizeString(isFemale, sLocalizationKey + "/Paths:" + (IsGlobal ? "Global" : "Individual"))
+                    };
             }
 
             public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
@@ -42,7 +44,7 @@ namespace Destrospean.OutfitAssignment.Interactions
             }
         }
         
-        protected const string kLocalizationKey = "/Interactions/UnassignOutfitToInteraction";
+        protected static readonly string sLocalizationKey = typeof(UnassignOutfitToInteraction).GetLocalizationKey();
         
         public static InteractionDefinition GlobalOutfitSingleton = new Definition
             {

@@ -17,14 +17,16 @@
                     ":SyncLevelCompleted": "Completado (Social)"
                 ":Title": "Seleccionar tipo de salida"
             "/InteractionListDialog":
-                "/Header":
-                    ":Text": "Interacción"
-                    ":Tooltip": "El nombre completo de la interacción"
+                "/Headers":
+                    "/Type":
+                        ":Text": "Interacción"
+                        ":Tooltip": "El nombre completo de la interacción"
                 ":Title": "Seleccionar interacciones"
             "/NamespaceListDialog":
-                "/Header":
-                    ":Text": "Espacio de nombres"
-                    ":Tooltip": "El espacio de nombres que contiene las interacciones"
+                "/Headers":
+                    "/Text":
+                        ":Text": "Espacio de nombres"
+                        ":Tooltip": "El espacio de nombres que contiene las interacciones"
                 ":Title": "Seleccionar espacio de nombres"
             "/OutfitCategoryDialog":
                 "/Options":
@@ -113,9 +115,10 @@
                         ":WeddingRing": "Anillo de bodas"
                 ":Title": "Seleccionar anulaciones de piezas"
             "/SimListDialog":
-                "/Header":
-                    ":Text": "Sim"
-                    ":Tooltip": "El nombre completo e ilustración del Sim"
+                "/Headers":
+                    "/Sim":
+                        ":Text": "Sim"
+                        ":Tooltip": "El nombre completo e ilustración del Sim"
                 ":Title": "Seleccionar Sims"
         "/Interactions":
             "/AssignOutfitCategoryToInteraction":

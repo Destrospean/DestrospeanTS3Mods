@@ -1,11 +1,12 @@
 ﻿extern alias NRaasMasterController;
 using Destrospean.Utils;
+using NRaasMasterController::NRaas;
+using NRaasMasterController::NRaas.CommonSpace.Options;
+using NRaasMasterController::NRaas.MasterControllerSpace.Sims;
+using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.CAS;
 using Sims3.SimIFace;
 using Sims3.SimIFace.CAS;
-using GameHitParameters = NRaasMasterController::NRaas.CommonSpace.Options.GameHitParameters<Sims3.Gameplay.Abstracts.GameObject>;
-using SpeedTrap = NRaasMasterController::NRaas.SpeedTrap;
-using Stylist = NRaasMasterController::NRaas.MasterControllerSpace.Sims.Stylist;
 
 namespace Sims3.Gameplay.Destrospean.Utils
 {
@@ -32,7 +33,7 @@ namespace Sims3.Gameplay.Destrospean.Utils
                         simDescription.RemoveSpecialOutfit(specialOutfitKey);
                         sim.SwitchToOutfitWithoutSpin(OutfitCategories.Everyday, 0);
                         var casLogic = CASLogic.GetSingleton();
-                        new Stylist().Perform(new GameHitParameters(sim, sim, GameObjectHit.NoHit));
+                        new Stylist().Perform(new GameHitParameters<GameObject>(sim, sim, GameObjectHit.NoHit));
                         casLogic.ShowUI += OutfitExtensions.OnShowUI;
                         while (GameStates.NextInWorldStateId != 0)
                         {

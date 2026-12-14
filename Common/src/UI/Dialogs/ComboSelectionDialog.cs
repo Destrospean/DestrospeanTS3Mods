@@ -31,7 +31,7 @@ namespace Destrospean.UI.Dialogs
             foreach (var entry in entries)
             {
                 mCombo.ValueList.Add(entry.Key, entry.Value);
-                if (entry.Value == defaultEntry)
+                if (entry.Value as string == defaultEntry as string)
                 {
                     mCombo.CurrentSelection = (uint)(mCombo.ValueList.Count - 1);
                 }

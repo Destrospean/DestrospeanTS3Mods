@@ -459,14 +459,14 @@ namespace Destrospean.ExpandedHouseholdStaff
         public static float PutAwayLeftOversScoringFunction_EHSPatch(Sim actor, InteractionObjectPair iop)
         {
             return DebugUtils.TryDisplayScriptError(() =>
-            {
-                var customService = actor.Service as CustomService;
-                if (actor.IsPerformingAService && (customService?.WaitsBeforePuttingAwayLeftovers ?? false))
                 {
-                    return iop.Target is IPreparedFood preparedFood && SimClock.ElapsedTime(TimeUnit.Minutes) - preparedFood.TimeOfCreation <= customService.TimeWaitBeforePutawayLeftovers ? 0f : 1f;
-                }
-                return CleanableComponent.PutAwayLeftOversScoringFunction(actor, iop);
-            }, out var retVal) ? 1f : retVal;
+                    var customService = actor.Service as CustomService;
+                    if (actor.IsPerformingAService && (customService?.WaitsBeforePuttingAwayLeftovers ?? false))
+                    {
+                        return iop.Target is IPreparedFood preparedFood && SimClock.ElapsedTime(TimeUnit.Minutes) - preparedFood.TimeOfCreation <= customService.TimeWaitBeforePutawayLeftovers ? 0f : 1f;
+                    }
+                    return CleanableComponent.PutAwayLeftOversScoringFunction(actor, iop);
+                }, out var retVal) ? 1f : retVal;
         }
     }
 }

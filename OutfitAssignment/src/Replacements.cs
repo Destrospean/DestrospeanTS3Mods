@@ -30,10 +30,7 @@ namespace Destrospean.OutfitAssignment
             if ((sim.SimDescription.IsVisuallyPregnant || sim.SimDescription.GetOutfitCount(category) > 0) && category != 0)
             {
                 index = category == OutfitCategories.Career ? sim.SimDescription.CareerOutfitIndex : Tuning.kPickRandomOutfitIndex ? RandomUtil.GetInt(sim.SimDescription.GetOutfitCount(category) - 1) : 0;
-                if (sim.BuffManager?.TransformBuffInst != null)
-                {
-                    sim.BuffManager.TransformBuffInst.GenerateTransformOutfit(sim.SimDescription.GetOutfit(category, index));
-                }
+                sim.BuffManager?.TransformBuffInst?.GenerateTransformOutfit(sim.SimDescription.GetOutfit(category, index));
                 return;
             }
             index = Tuning.kPickRandomOutfitIndex ? RandomUtil.GetInt(sim.SimDescription.GetOutfitCount(category) - 1) : 0;

@@ -232,9 +232,9 @@ namespace Sims3.Gameplay.Abstracts.Destrospean.ExpandedHouseholdStaff
                         coordinates[index++] = new Vector2(ParserFunctions.ParseFloat(pointElement.GetAttribute("x"), 0f), ParserFunctions.ParseFloat(pointElement.GetAttribute("y"), 0f) * intensity);
                     }
                     var motiveSatisfactionCurve = new MotiveSatisfactionCurve
-                    {
-                        Loops = true
-                    };
+                        {
+                            Loops = true
+                        };
                     MotiveTuning.ParseCurve(motiveElement, "AutoSatisfy", motiveSatisfactionCurve);
                     var motiveDecayCurve = motiveSatisfactionCurve.GetMotiveDecayCurve();
                     var moodContributionCurve = new Curve();
@@ -243,11 +243,11 @@ namespace Sims3.Gameplay.Abstracts.Destrospean.ExpandedHouseholdStaff
                     foreach (XmlElement buffTriggerElement in ((XmlElement)motiveElement.GetElementsByTagName("MotiveBuffs")[0]).GetElementsByTagName("BuffTrigger"))
                     {
                         var motiveBuffTrigger = new MotiveTuning.MotiveBuffTrigger
-                        {
-                            mTriggerValueStart = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("TriggerValueStart"), -1000f),
-                            mTriggerValueEnd = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("TriggerValueEnd"), -1000f),
-                            mDecay = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("Decay"), 0f)
-                        };
+                            {
+                                mTriggerValueStart = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("TriggerValueStart"), -1000f),
+                                mTriggerValueEnd = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("TriggerValueEnd"), -1000f),
+                                mDecay = ParserFunctions.ParseFloat(buffTriggerElement.GetAttribute("Decay"), 0f)
+                            };
                         motiveBuffTrigger.mDecay = MotiveTuning.HackToFixupCertainMotiveDecayRates(commodityKind, motiveBuffTrigger.mDecay);
                         ParserFunctions.TryParseEnum(buffTriggerElement.GetAttribute("AddBuff"), out motiveBuffTrigger.mAddBuff, BuffNames.Undefined);
                         ParserFunctions.TryParseCommaSeparatedList(buffTriggerElement.GetAttribute("RemoveBuff"), out motiveBuffTrigger.mRemoveBuff, BuffNames.Undefined);

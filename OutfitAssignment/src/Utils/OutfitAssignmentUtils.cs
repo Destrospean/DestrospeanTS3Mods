@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using Destrospean.OutfitAssignment.UI.Columns;
+using Destrospean.UI.Columns;
 using Destrospean.Utils;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.ActorSystems;
@@ -10,7 +10,7 @@ using Sims3.Gameplay.Interactions;
 using Sims3.SimIFace;
 using Sims3.SimIFace.CAS;
 using Sims3.UI;
-using ObjectPickerDialog = Destrospean.OutfitAssignment.UI.Dialogs.ObjectPickerDialog;
+using ObjectPickerDialog = Destrospean.UI.Dialogs.ObjectPickerDialog;
 using Tuning = Sims3.Gameplay.Destrospean.OutfitAssignment;
 
 namespace Destrospean.OutfitAssignment
@@ -311,17 +311,17 @@ namespace Destrospean.OutfitAssignment
         {
             try
             {
-                const string localizationPath = Common.LocalizationPath + "/Dialogs/PartOverrideListDialog";
+                const string entryKey = "Destrospean/OutfitAssignment/Dialogs/PartOverrideListDialog";
                 var partOverrideList = new List<BodyTypes>(preSelectedPartOverrides ?? assignedOutfit.PartOverrides.ToArray());
                 while (true)
                 {
-                    var selectedPartOverrides = ObjectPickerDialog.Show(Responder.Instance.LocalizationModel.LocalizeString(localizationPath + ":Title"), new List<ObjectPicker.TabInfo>
+                    var selectedPartOverrides = ObjectPickerDialog.Show(Responder.Instance.LocalizationModel.LocalizeString(entryKey + ":Title"), new List<ObjectPicker.TabInfo>
                         {
                             new ObjectPicker.TabInfo("shop_all_r2", Responder.Instance.LocalizationModel.LocalizeString("Ui/Caption/ObjectPicker:All"), new List<BodyTypes>(OverridableBodyTypes).ConvertAll(x => new ObjectPicker.RowInfo(x, new List<ObjectPicker.ColumnInfo>())))
                         }, new List<ObjectPickerDialog.CommonHeaderInfo<BodyTypes>>
                         {
-                            new BodyTypeColumn(localizationPath),
-                            new PartOverrideEnabledColumn(localizationPath, partOverrideList.ToArray())
+                            new BodyTypeColumn(entryKey),
+                            new BodyTypeEnabledColumn(entryKey, partOverrideList.ToArray())
                         }, 1, out var confirmed, out var cancelled, true);
                     if (cancelled)
                     {

@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using Destrospean.Utils;
 using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.Autonomy;
 using Sims3.Gameplay.Interactions;
+using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
 using Sims3.SimIFace.CAS;
 
@@ -20,20 +22,20 @@ namespace Destrospean.OutfitAssignment.Interactions
             public override string GetInteractionName(Sim actor, GameObject target, InteractionObjectPair iop)
             {
                 var targetSim = IsGlobal ? null : target as Sim ?? actor;
-                return Common.Localize(targetSim != null && targetSim.IsFemale, kLocalizationKey + ":Name");
+                return Localization.LocalizeString(targetSim != null && targetSim.IsFemale, sLocalizationKey + ":Name");
             }
 
             public override string[] GetPath(bool isFemale)
             {
-                var basePath = Common.Localize(isFemale, kLocalizationKey + "/Paths:Base");
+                var basePath = Localization.LocalizeString(isFemale, sLocalizationKey + "/Paths:Base");
                 return TargetIsSim ? new[]
-                {
-                    basePath
-                } : new[]
-                {
-                    basePath,
-                    Common.Localize(isFemale, kLocalizationKey + "/Paths:" + (IsGlobal ? "Global" : "Individual"))
-                };
+                    {
+                        basePath
+                    } : new[]
+                    {
+                        basePath,
+                        Localization.LocalizeString(isFemale, sLocalizationKey + "/Paths:" + (IsGlobal ? "Global" : "Individual"))
+                    };
             }
 
             public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
@@ -43,7 +45,7 @@ namespace Destrospean.OutfitAssignment.Interactions
             }
         }
         
-        protected const string kLocalizationKey = "/Interactions/ConfigureOutfitAssignment";
+        protected static readonly string sLocalizationKey = typeof(ConfigureOutfitAssignment).GetLocalizationKey();
         
         public static InteractionDefinition GlobalOutfitSingleton = new Definition
             {
@@ -66,15 +68,27 @@ namespace Destrospean.OutfitAssignment.Interactions
         public static bool RunInternal(bool isGlobal, bool isPartial, Sim actor, GameObject target)
         {
             var targetSim = isGlobal ? null : target as Sim ?? actor;
-            if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.FindAll(InteractionInstanceTypeUtils.InteractionInstanceTypes, x => OutfitAssignmentUtils.OutfitAssignments.Exists(y => (y.SimDescription == null && targetSim.GetSimDescription() == null || y.SimDescription != null && targetSim.GetSimDescription() != null && y.SimDescription.SimDescriptionId == targetSim.GetSimDescription().SimDescriptionId) && (targetSim != null || y.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix())) && y.InteractionInstanceType == x.FullName))) && AssignOutfitToInteraction.TryGetEntryCallbackType(targetSim, actor, selectedInteractionInstanceTypes[0], out var entryCallbackType) && AssignOutfitToInteraction.TryGetExitCallbackType(targetSim, actor, selectedInteractionInstanceTypes[0], out var exitCallbackType))
+            InteractionInstanceTypeUtils.CallbackTypes? entryCallbackType = null;
+            InteractionInstanceTypeUtils.CallbackTypes? exitCallbackType = null;
+            if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.FindAll(InteractionInstanceTypeUtils.InteractionInstanceTypes, x =>
+                {
+                    var outfitAssignments = OutfitAssignmentUtils.OutfitAssignments.FindAll(y => (y.SimDescription == null && targetSim.GetSimDescription() == null || y.SimDescription != null && targetSim.GetSimDescription() != null && y.SimDescription.SimDescriptionId == targetSim.GetSimDescription().SimDescriptionId) && (targetSim != null || y.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix())) && y.InteractionInstanceType == x.FullName);
+                    if (outfitAssignments.Count == 0)
+                    {
+                        return false;
+                    }
+                    entryCallbackType = entryCallbackType ?? outfitAssignments[0].EntryCallbackType;
+                    exitCallbackType = exitCallbackType ?? outfitAssignments[0].ExitCallbackType;
+                    return true;
+                })) && AssignOutfitToInteraction.TryGetEntryCallbackType(targetSim, ref entryCallbackType) && AssignOutfitToInteraction.TryGetExitCallbackType(targetSim, ref exitCallbackType))
             {
                 BodyTypes[] partOverrides = null;
                 var changePartOverrides = false;
                 if (targetSim.GetSimDescription().TryGetOutfitAssignment(selectedInteractionInstanceTypes[0], out var firstOutfitAssignment, actor.SimDescription))
                 {
-                    if (OutfitAssignmentUtils.AssignedOutfits.TryGetValue(firstOutfitAssignment.SpecialOutfitKey, out _))
+                    if (OutfitAssignmentUtils.AssignedOutfits.TryGetValue(firstOutfitAssignment.SpecialOutfitKey, out var assignedOutfit))
                     {
-                        changePartOverrides = OutfitAssignmentUtils.ShowPartOverrideListDialog(OutfitAssignmentUtils.AssignedOutfits[firstOutfitAssignment.SpecialOutfitKey], out partOverrides);
+                        changePartOverrides = OutfitAssignmentUtils.ShowPartOverrideListDialog(assignedOutfit, out partOverrides);
                     }
                 }
                 foreach (var interactionInstanceType in selectedInteractionInstanceTypes)

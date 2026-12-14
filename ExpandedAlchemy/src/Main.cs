@@ -146,20 +146,20 @@ namespace Destrospean.ExpandedAlchemy
                                     if (row.TryGetEnum("CodeVersion", out var version, ProductVersion.BaseGame) && GameUtils.IsInstalled(version))
                                     {
                                         var fishData = new FishData
-                                        {
-                                            Version = version,
-                                            StringKeyName = "Gameplay/Excel/Fishing/Fish:" + row["Name"],
-                                            StringKeyDescription = "Gameplay/Excel/Fishing/Fish:" + row["Description"],
-                                            Rarity = "Gameplay/Excel/RockGemMetal/Rarity:" + row["Rarity"],
-                                            MedatorName = row["MedatorName"],
-                                            LocationFound = (WaterTypes)ParserFunctions.ParseInt(row["WaterTypes"], 0),
-                                            PrefferedBait = row["Bait"],
-                                            Level = ParserFunctions.ParseInt(row["Level"], 1),
-                                            MinWeight = ParserFunctions.ParseFloat(row["MinWeight"], 0.1f),
-                                            MaxWeight = ParserFunctions.ParseFloat(row["MaxWeight"], 10f),
-                                            OverMax = ParserFunctions.ParseBool(row["OverMax"]),
-                                            MinPrice = ParserFunctions.ParseInt(row["MinPrice"], 100)
-                                        };
+                                            {
+                                                Version = version,
+                                                StringKeyName = "Gameplay/Excel/Fishing/Fish:" + row["Name"],
+                                                StringKeyDescription = "Gameplay/Excel/Fishing/Fish:" + row["Description"],
+                                                Rarity = "Gameplay/Excel/RockGemMetal/Rarity:" + row["Rarity"],
+                                                MedatorName = row["MedatorName"],
+                                                LocationFound = (WaterTypes)ParserFunctions.ParseInt(row["WaterTypes"], 0),
+                                                PrefferedBait = row["Bait"],
+                                                Level = ParserFunctions.ParseInt(row["Level"], 1),
+                                                MinWeight = ParserFunctions.ParseFloat(row["MinWeight"], 0.1f),
+                                                MaxWeight = ParserFunctions.ParseFloat(row["MaxWeight"], 10f),
+                                                OverMax = ParserFunctions.ParseBool(row["OverMax"]),
+                                                MinPrice = ParserFunctions.ParseInt(row["MinPrice"], 100)
+                                            };
                                         var deltaWeight = fishData.MaxWeight - fishData.MinWeight;
                                         fishData.PriceWeightSlope = (ParserFunctions.ParseInt(row["MaxPrice"], 1000) - fishData.MinPrice) / deltaWeight;
                                         fishData.SkillPoints = ParserFunctions.ParseFloat(row["SkillPoints"], 30f);

@@ -5,10 +5,13 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using Sims3.Gameplay;
 using Sims3.Gameplay.Abstracts;
+using Sims3.Gameplay.Actors;
+using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Core;
 using Sims3.Gameplay.Utilities;
 using Sims3.Metadata;
 using Sims3.SimIFace;
+using Sims3.UI;
 
 namespace Destrospean.Utils
 {
@@ -50,6 +53,36 @@ namespace Destrospean.Utils
         {
             var list = new List<T>(enumerable);
             return list[RandomUtil.GetInt(list.Count - 1)];
+        }
+        
+        public static SimDescription GetSimDescription(this Sim sim)
+        {
+            return sim?.SimDescription;
+        }
+
+        public static void Notify(string message, SimDescription simDescription, StyledNotification.NotificationStyle style)
+        {
+            Notify(message, simDescription, style, true);
+        }
+
+        public static void Notify(string message, SimDescription fakeSimDescription, StyledNotification.NotificationStyle style, bool checkForFake)
+        {
+            var simDescription = fakeSimDescription;
+            if (simDescription == null)
+            {
+                StyledNotification.Show(new StyledNotification.Format(message, style));
+                return;
+            }
+            if (checkForFake)
+            {
+                simDescription = SimDescription.Find(fakeSimDescription.SimDescriptionId);
+                if (simDescription == null)
+                {
+                    StyledNotification.Show(new StyledNotification.Format(message, style));
+                    return;
+                }
+            }
+            StyledNotification.Show(simDescription.CreatedSim == null ? new StyledNotification.Format(message, style) : new StyledNotification.Format(message, ObjectGuid.InvalidObjectGuid, simDescription.CreatedSim.ObjectId, style));
         }
         
         public static void Read(this IPropertyStreamReader reader, object memberHolder, string memberName, object defaultValue)

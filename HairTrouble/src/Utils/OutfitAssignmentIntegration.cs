@@ -19,6 +19,7 @@ using AssignOutfitToInteraction_Original = OutfitAssignment::Destrospean.OutfitA
 using CopyAssignedOutfitToInteraction_Original = OutfitAssignment::Destrospean.OutfitAssignment.Interactions.CopyAssignedOutfitToInteraction;
 using CopyOutfitAssignmentToSim_Original = OutfitAssignment::Destrospean.OutfitAssignment.Interactions.CopyOutfitAssignmentToSim;
 using EditAssignedOutfit_Original = OutfitAssignment::Destrospean.OutfitAssignment.Interactions.EditAssignedOutfit;
+using SimListDialog = OutfitAssignment::Destrospean.UI.Dialogs.SimListDialog;
 
 namespace Destrospean.Utils.HairTrouble
 {
@@ -89,7 +90,9 @@ namespace Destrospean.Utils.HairTrouble
                 specialOutfitKey = "";
                 var targetSim = isGlobal ? null : target as Sim ?? actor;
                 var targetOrActor = targetSim ?? actor;
-                if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.FindAll(InteractionInstanceTypeUtils.InteractionInstanceTypes, x => !OutfitAssignmentUtils.OutfitAssignments.Exists(y => (y.SimDescription == null && targetSim.GetSimDescription() == null || y.SimDescription != null && targetSim.GetSimDescription() != null && y.SimDescription.SimDescriptionId == targetSim.GetSimDescription().SimDescriptionId) && (targetSim != null || y.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix())) && y.InteractionInstanceType == x.FullName))) && TryGetEntryCallbackType(targetSim, actor, selectedInteractionInstanceTypes[0], out var entryCallbackType) && TryGetExitCallbackType(targetSim, actor, selectedInteractionInstanceTypes[0], out var exitCallbackType))
+                InteractionInstanceTypeUtils.CallbackTypes? entryCallbackType = null;
+                InteractionInstanceTypeUtils.CallbackTypes? exitCallbackType = null;
+                if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.FindAll(InteractionInstanceTypeUtils.InteractionInstanceTypes, x => !OutfitAssignmentUtils.OutfitAssignments.Exists(y => (y.SimDescription == null && targetSim.GetSimDescription() == null || y.SimDescription != null && targetSim.GetSimDescription() != null && y.SimDescription.SimDescriptionId == targetSim.GetSimDescription().SimDescriptionId) && (targetSim != null || y.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix())) && y.InteractionInstanceType == x.FullName))) && TryGetEntryCallbackType(targetSim, ref entryCallbackType) && TryGetExitCallbackType(targetSim, ref exitCallbackType))
                 {
                     foreach (var interactionInstanceType in selectedInteractionInstanceTypes)
                     {
@@ -215,7 +218,7 @@ namespace Destrospean.Utils.HairTrouble
                 {
                     var targetSim = isGlobal ? null : target as Sim ?? actor;
                     var sourceSpecialOutfitKey = "";
-                    if (!InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var sourceInteractionInstanceTypes, Array.ConvertAll(Array.FindAll(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(targetSim?.GetAssignedOutfitPrefix(true) ?? actor.GetGlobalAssignedOutfitPrefix(true))), x => Array.Find(InteractionInstanceTypeUtils.InteractionInstanceTypes, y => y.FullName == x.InteractionInstanceType)), Common.Localize(kLocalizationKey + "/Miscellaneous:SelectSourceNamespace"), Common.Localize(kLocalizationKey + "/Miscellaneous:SelectSourceInteraction")))
+                    if (!InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var sourceInteractionInstanceTypes, Array.ConvertAll(Array.FindAll(targetSim.GetSimDescription().GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(targetSim?.GetAssignedOutfitPrefix(true) ?? actor.GetGlobalAssignedOutfitPrefix(true))), x => Array.Find(InteractionInstanceTypeUtils.InteractionInstanceTypes, y => y.FullName == x.InteractionInstanceType)), Localization.LocalizeString(sLocalizationKey + "/Miscellaneous:SelectSourceNamespace"), Localization.LocalizeString(sLocalizationKey + "/Miscellaneous:SelectSourceInteraction")))
                     {
                         if (isGlobal)
                         {
@@ -223,6 +226,8 @@ namespace Destrospean.Utils.HairTrouble
                         }
                         return true;
                     }
+                    InteractionInstanceTypeUtils.CallbackTypes? entryCallbackType = null;
+                    InteractionInstanceTypeUtils.CallbackTypes? exitCallbackType = null;
                     foreach (var interactionInstanceType in sourceInteractionInstanceTypes)
                     {
                         if (targetSim.GetSimDescription().TryGetOutfitAssignment(interactionInstanceType, out var outfitAssignment, actor.SimDescription) && sourceSpecialOutfitKey != outfitAssignment.SpecialOutfitKey)
@@ -231,10 +236,12 @@ namespace Destrospean.Utils.HairTrouble
                             {
                                 return AssignOutfitToInteraction_Original.NotifyMultipleOutfitsFound(targetSim, targetSim ?? actor, isGlobal);
                             }
+                            entryCallbackType = outfitAssignment.EntryCallbackType;
+                            exitCallbackType = outfitAssignment.ExitCallbackType;
                             sourceSpecialOutfitKey = outfitAssignment.SpecialOutfitKey;
                         }
                     }
-                    if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var destinationInteractionInstanceTypes, null, Common.Localize(kLocalizationKey + "/Miscellaneous:SelectDestinationNamespace"), Common.Localize(kLocalizationKey + "/Miscellaneous:SelectDestinationInteraction")) && AssignOutfitToInteraction_Original.TryGetEntryCallbackType(targetSim, actor, sourceInteractionInstanceTypes[0], out var entryCallbackType) && AssignOutfitToInteraction_Original.TryGetExitCallbackType(targetSim, actor, sourceInteractionInstanceTypes[0], out var exitCallbackType))
+                    if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var destinationInteractionInstanceTypes, null, Localization.LocalizeString(sLocalizationKey + "/Miscellaneous:SelectDestinationNamespace"), Localization.LocalizeString(sLocalizationKey + "/Miscellaneous:SelectDestinationInteraction")) && AssignOutfitToInteraction_Original.TryGetEntryCallbackType(targetSim, ref entryCallbackType) && AssignOutfitToInteraction_Original.TryGetExitCallbackType(targetSim, ref exitCallbackType))
                     {
                         var destinationSpecialOutfitKey = (targetSim?.GetAssignedOutfitPrefix() ?? actor.GetGlobalAssignedOutfitPrefix()) + DownloadContent.GenerateGUID();
                         if (OutfitAssignmentUtils.AssignedOutfits.ContainsKey(sourceSpecialOutfitKey))
@@ -303,10 +310,12 @@ namespace Destrospean.Utils.HairTrouble
             {
                 var sourceSim = Target as Sim ?? Actor;
                 var sourceSpecialOutfitKey = "";
-                if (!Common.ShowSimListDialog(out var destinationSimDescriptions, x => x != sourceSim.SimDescription && OutfitUtils.GetAgePrefix(x.Age, true) == OutfitUtils.GetAgePrefix(sourceSim.SimDescription.Age, true) && x.Gender == sourceSim.SimDescription.Gender && x.Species == sourceSim.SimDescription.Species) || !InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.ConvertAll(Array.FindAll(sourceSim.SimDescription.GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(sourceSim.GetAssignedOutfitPrefix(true))), x => Array.Find(InteractionInstanceTypeUtils.InteractionInstanceTypes, y => y.FullName == x.InteractionInstanceType))))
+                if (!SimListDialog.ShowSimListDialog(out var destinationSimDescriptions, x => x != sourceSim.SimDescription && OutfitUtils.GetAgePrefix(x.Age, true) == OutfitUtils.GetAgePrefix(sourceSim.SimDescription.Age, true) && x.Gender == sourceSim.SimDescription.Gender && x.Species == sourceSim.SimDescription.Species, null, "Destrospean/OutfitAssignment/Dialogs/SimListDialog") || !InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.ConvertAll(Array.FindAll(sourceSim.SimDescription.GetAllOutfitAssignments(), x => !x.SpecialOutfitKey.StartsWith(sourceSim.GetAssignedOutfitPrefix(true))), x => Array.Find(InteractionInstanceTypeUtils.InteractionInstanceTypes, y => y.FullName == x.InteractionInstanceType))))
                 {
                     return true;
                 }
+                InteractionInstanceTypeUtils.CallbackTypes? entryCallbackType = null;
+                InteractionInstanceTypeUtils.CallbackTypes? exitCallbackType = null;
                 foreach (var interactionInstanceType in selectedInteractionInstanceTypes)
                 {
                     if (sourceSim.SimDescription.TryGetOutfitAssignment(interactionInstanceType, out var outfitAssignment, Actor.SimDescription) && sourceSpecialOutfitKey != outfitAssignment.SpecialOutfitKey)
@@ -315,10 +324,12 @@ namespace Destrospean.Utils.HairTrouble
                         {
                             return AssignOutfitToInteraction_Original.NotifyMultipleOutfitsFound(sourceSim, sourceSim, false);
                         }
+                        entryCallbackType = outfitAssignment.EntryCallbackType;
+                        exitCallbackType = outfitAssignment.ExitCallbackType;
                         sourceSpecialOutfitKey = outfitAssignment.SpecialOutfitKey;
                     }
                 }
-                if (AssignOutfitToInteraction_Original.TryGetEntryCallbackType(sourceSim, Actor, selectedInteractionInstanceTypes[0], out var entryCallbackType) && AssignOutfitToInteraction_Original.TryGetExitCallbackType(sourceSim, Actor, selectedInteractionInstanceTypes[0], out var exitCallbackType))
+                if (AssignOutfitToInteraction_Original.TryGetEntryCallbackType(sourceSim, ref entryCallbackType) && AssignOutfitToInteraction_Original.TryGetExitCallbackType(sourceSim, ref exitCallbackType))
                 {
                     foreach (var destinationSimDescription in destinationSimDescriptions)
                     {

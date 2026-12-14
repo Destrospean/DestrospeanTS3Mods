@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using Destrospean.OutfitAssignment.UI.Columns;
+using Destrospean.UI.Columns;
 using Sims3.Gameplay.Interactions;
 using Sims3.SimIFace;
 using Sims3.UI;
-using ObjectPickerDialog = Destrospean.OutfitAssignment.UI.Dialogs.ObjectPickerDialog;
+using ObjectPickerDialog = Destrospean.UI.Dialogs.ObjectPickerDialog;
 
 namespace Destrospean.OutfitAssignment
 {
@@ -51,8 +51,8 @@ namespace Destrospean.OutfitAssignment
         {
             try
             {
-                const string interactionListDialogLocalizationPath = Common.LocalizationPath + "/Dialogs/InteractionListDialog";
-                const string namespaceListDialogLocalizationPath = Common.LocalizationPath + "/Dialogs/NamespaceListDialog";
+                const string interactionListDialogLocalizationPath = "Destrospean/OutfitAssignment/Dialogs/InteractionListDialog";
+                const string namespaceListDialogLocalizationPath = "Destrospean/OutfitAssignment/Dialogs/NamespaceListDialog";
                 allInteractionInstanceTypes = allInteractionInstanceTypes ?? InteractionInstanceTypes;
                 Array.Sort(allInteractionInstanceTypes, (a, b) => string.Compare(a.FullName, b.FullName, StringComparison.Ordinal));
                 var namespaces = new List<string>();

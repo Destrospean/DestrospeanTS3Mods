@@ -13,7 +13,7 @@ namespace Destrospean.UI.Dialogs
         {
             flags = CASAgeGenderFlags.None;
             entryKey = entryKey ?? typeof(CASAgeGenderFlagListDialog).GetLocalizationKey();
-            var flagList = new List<CASAgeGenderFlags>(Array.FindAll((CASAgeGenderFlags[])Enum.GetValues(typeof(CASAgeGenderFlags)), x => preSelectedFlags.HasValue ? (preSelectedFlags & mask & x) == x && x != CASAgeGenderFlags.None && x != CASAgeGenderFlags.AgeMask && x != CASAgeGenderFlags.GenderMask : false));
+            var flagList = new List<CASAgeGenderFlags>(Array.FindAll((CASAgeGenderFlags[])Enum.GetValues(typeof(CASAgeGenderFlags)), x => preSelectedFlags.HasValue && (preSelectedFlags & mask & x) == x && x != CASAgeGenderFlags.None && x != CASAgeGenderFlags.AgeMask && x != CASAgeGenderFlags.GenderMask));
             while (true)
             {
                 if (flagList.Count == 0 && okayButtonAlwaysEnabled)

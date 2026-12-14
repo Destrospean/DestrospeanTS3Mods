@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using Destrospean.OutfitAssignment.Interactions;
+using Destrospean.Utils;
 using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.ActorSystems.Children;
@@ -22,17 +24,16 @@ namespace Destrospean.OutfitAssignment
         static Main()
         {
             InteractionInstanceTypeUtils.InitInteractionInstanceTypes();
-            InteractionInstanceAdditions.ReplaceMethod<Sim.SwitchOutfitHelper, Replacements>(nameof(Replacements.Init));
-            InteractionInstanceAdditions.ReplaceMethod<ChangeToddlerClothes, Replacements>(nameof(Replacements.StartBuildingOutfit));
-            InteractionInstanceAdditions.ReplaceMethod<Sim, Replacements>(nameof(Replacements.SwitchToOutfitDelayed));
-            InteractionInstanceAdditions.ReplaceMethod<Sim, Replacements>(nameof(Replacements.SwitchToOutfitWithoutSpin));
-            InteractionInstanceAdditions.ReplaceMethod<Sim, Replacements>(nameof(Replacements.SwitchToOutfitWithSpin));
+            CommonUtils.ReplaceMethod<Sim.SwitchOutfitHelper, Replacements>(nameof(Replacements.Init));
+            CommonUtils.ReplaceMethod<ChangeToddlerClothes, Replacements>(nameof(Replacements.StartBuildingOutfit));
+            CommonUtils.ReplaceMethod<Sim, Replacements>(nameof(Replacements.SwitchToOutfitDelayed));
+            CommonUtils.ReplaceMethod<Sim, Replacements>(nameof(Replacements.SwitchToOutfitWithoutSpin));
+            CommonUtils.ReplaceMethod<Sim, Replacements>(nameof(Replacements.SwitchToOutfitWithSpin));
             if (Array.Exists(AppDomain.CurrentDomain.GetAssemblies(), x => x.GetName().Name == "NRaasMasterController"))
             {
                 NRaasMasterControllerIntegration.Init();
             }
-            EventListener simDescriptionDisposedListener = null;
-            EventListener simInstantiatedListener = null;
+            var listeners = new List<EventListener>();
             World.sOnObjectPlacedInLotEventHandler += (sender, e) =>
                 {
                     if (e is World.OnObjectPlacedInLotEventArgs onObjectPlacedInLotEventArgs)
@@ -90,148 +91,100 @@ namespace Destrospean.OutfitAssignment
                     {
                         AddInteractions(dresser);
                     }
-                    simDescriptionDisposedListener = EventTracker.AddListener(EventTypeId.kSimDescriptionDisposed, evt =>
+                    listeners.Add(EventTracker.AddListener(EventTypeId.kSimDescriptionDisposed, evt => DebugUtils.TryDisplayScriptError(() =>
                         {
-                            try
+                            if (evt.TargetObject is Sim sim)
                             {
-                                if (evt.TargetObject is Sim sim)
-                                {
-                                    sim.SimDescription.RemoveAllOutfitAssignments();
-                                    OutfitAssignmentUtils.PreviousOutfits.RemoveAll(x => x.SimDescription == sim.SimDescription);
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
+                                sim.SimDescription.RemoveAllOutfitAssignments();
+                                OutfitAssignmentUtils.PreviousOutfits.RemoveAll(x => x.SimDescription == sim.SimDescription);
                             }
                             return ListenerAction.Keep;
-                        });
-                    simInstantiatedListener = EventTracker.AddListener(EventTypeId.kSimInstantiated, evt =>
+                        }, out var retVal) ? ListenerAction.Keep : retVal));
+                    listeners.Add(EventTracker.AddListener(EventTypeId.kSimInstantiated, evt => DebugUtils.TryDisplayScriptError(() =>
                         {
-                            try
+                            if (evt.TargetObject is Sim sim)
                             {
-                                if (evt.TargetObject is Sim sim)
-                                {
-                                    AddInteractions(sim);
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
+                                AddInteractions(sim);
                             }
                             return ListenerAction.Keep;
-                        });
+                        }, out var retVal) ? ListenerAction.Keep : retVal));
                 };
             World.sOnWorldQuitEventHandler += (sender, e) =>
                 {
-                    EventTracker.RemoveListener(simDescriptionDisposedListener);
-                    EventTracker.RemoveListener(simInstantiatedListener);
-                    simDescriptionDisposedListener = null;
-                    simInstantiatedListener = null;
-                };
-            InteractionInstanceAdditions.InteractionEnded += interactionInstance =>
-                {
-                    try
+                    foreach (var listener in listeners)
                     {
-                        if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && outfitAssignment.ExitCallbackType == InteractionInstanceTypeUtils.CallbackTypes.InteractionEnded)
+                        EventTracker.RemoveListener(listener);
+                    }
+                    listeners.Clear();
+                };
+            InteractionInstanceAdditions.InteractionEnded += interactionInstance => DebugUtils.TryDisplayScriptError(() =>
+                {
+                    if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && outfitAssignment.ExitCallbackType == InteractionInstanceTypeUtils.CallbackTypes.InteractionEnded)
+                    {
+                        interactionInstance.InstanceActor.SwitchToPreviousOutfit();
+                    }
+                });
+            InteractionInstanceAdditions.InteractionStarted += interactionInstance => DebugUtils.TryDisplayScriptError(() =>
+                {
+                    if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)))
+                    {
+                        if (interactionInstance.InstanceActor.CurrentOutfitCategory > OutfitCategories.None && (interactionInstance.InstanceActor.CurrentOutfitCategory != OutfitCategories.Special || interactionInstance.InstanceActor.CurrentOutfitIndex != interactionInstance.InstanceActor.SimDescription.GetSpecialOutfitIndexFromKey(ResourceUtils.HashString32(outfitAssignment.SpecialOutfitKey))))
                         {
-                            interactionInstance.InstanceActor.SwitchToPreviousOutfit();
+                            OutfitAssignmentUtils.PreviousOutfits.RemoveAll(x => x.SimDescription == interactionInstance.InstanceActor.SimDescription);
+                            OutfitAssignmentUtils.PreviousOutfits.Add(new OutfitAssignmentUtils.Outfit
+                                {
+                                    Category = interactionInstance.InstanceActor.CurrentOutfitCategory,
+                                    Index = interactionInstance.InstanceActor.CurrentOutfitIndex,
+                                    SimDescription = interactionInstance.InstanceActor.SimDescription
+                                });
                         }
-                    }
-                    catch (Exception ex)
-                    {
-                        ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
-                    }
-                };
-            InteractionInstanceAdditions.InteractionStarted += interactionInstance =>
-                {
-                    try
-                    {
-                        if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)))
-                        {
-                            if (interactionInstance.InstanceActor.CurrentOutfitCategory > OutfitCategories.None && (interactionInstance.InstanceActor.CurrentOutfitCategory != OutfitCategories.Special || interactionInstance.InstanceActor.CurrentOutfitIndex != interactionInstance.InstanceActor.SimDescription.GetSpecialOutfitIndexFromKey(ResourceUtils.HashString32(outfitAssignment.SpecialOutfitKey))))
-                            {
-                                OutfitAssignmentUtils.PreviousOutfits.RemoveAll(x => x.SimDescription == interactionInstance.InstanceActor.SimDescription);
-                                OutfitAssignmentUtils.PreviousOutfits.Add(new OutfitAssignmentUtils.Outfit
-                                    {
-                                        Category = interactionInstance.InstanceActor.CurrentOutfitCategory,
-                                        Index = interactionInstance.InstanceActor.CurrentOutfitIndex,
-                                        SimDescription = interactionInstance.InstanceActor.SimDescription
-                                    });
-                            }
-                            if (outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.InteractionStarted)
-                            {
-                                interactionInstance.InstanceActor.SwitchToAssignedOutfit(outfitAssignment);
-                            }
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
-                    }
-                };
-            InteractionInstanceAdditions.StandardEntryReached += interactionInstance =>
-                {
-                    try
-                    {
-                        if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && (outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.OutfitChanged || outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.StandardEntry))
+                        if (outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.InteractionStarted)
                         {
                             interactionInstance.InstanceActor.SwitchToAssignedOutfit(outfitAssignment);
                         }
                     }
-                    catch (Exception ex)
-                    {
-                        ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
-                    }
-                };
-            InteractionInstanceAdditions.StandardExitReached += interactionInstance =>
+                });
+            InteractionInstanceAdditions.StandardEntryReached += interactionInstance => DebugUtils.TryDisplayScriptError(() =>
                 {
-                    try
+                    if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && (outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.OutfitChanged || outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.StandardEntry))
                     {
-                        if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && outfitAssignment.ExitCallbackType == InteractionInstanceTypeUtils.CallbackTypes.StandardExit)
+                        interactionInstance.InstanceActor.SwitchToAssignedOutfit(outfitAssignment);
+                    }
+                });
+            InteractionInstanceAdditions.StandardExitReached += interactionInstance => DebugUtils.TryDisplayScriptError(() =>
+                {
+                    if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)) && outfitAssignment.ExitCallbackType == InteractionInstanceTypeUtils.CallbackTypes.StandardExit)
+                    {
+                        interactionInstance.InstanceActor.SwitchToPreviousOutfit();
+                    }
+                });
+            InteractionInstanceAdditions.WaitedForSynchronizationLevel += (interactionInstance, syncLevel) => DebugUtils.TryDisplayScriptError(() =>
+                {
+                    if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)))
+                    {
+                        switch (syncLevel)
                         {
-                            interactionInstance.InstanceActor.SwitchToPreviousOutfit();
+                            case Sim.SyncLevel.Committed:
+                                if (outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.SyncLevelCommitted)
+                                {
+                                    interactionInstance.InstanceActor.SwitchToAssignedOutfit(outfitAssignment);
+                                }
+                                break;
+                            case Sim.SyncLevel.Completed:
+                                if (outfitAssignment.ExitCallbackType == InteractionInstanceTypeUtils.CallbackTypes.SyncLevelCompleted)
+                                {
+                                    interactionInstance.InstanceActor.SwitchToPreviousOutfit();
+                                }
+                                break;
+                            case Sim.SyncLevel.Routed:
+                                if (outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.SyncLevelRouted)
+                                {
+                                    interactionInstance.InstanceActor.SwitchToAssignedOutfit(outfitAssignment);
+                                }
+                                break;
                         }
                     }
-                    catch (Exception ex)
-                    {
-                        ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
-                    }
-                };
-            InteractionInstanceAdditions.WaitedForSynchronizationLevel += (interactionInstance, syncLevel) =>
-                {
-                    try
-                    {
-                        if (interactionInstance?.InstanceActor?.SimDescription != null && (interactionInstance.InstanceActor.SimDescription.TryGetOutfitAssignment(interactionInstance, out var outfitAssignment) || interactionInstance.InstanceActor.SimDescription.TryGetGlobalOutfitAssignment(interactionInstance, out outfitAssignment)))
-                        {
-                            switch (syncLevel)
-                            {
-                                case Sim.SyncLevel.Committed:
-                                    if (outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.SyncLevelCommitted)
-                                    {
-                                        interactionInstance.InstanceActor.SwitchToAssignedOutfit(outfitAssignment);
-                                    }
-                                    break;
-                                case Sim.SyncLevel.Completed:
-                                    if (outfitAssignment.ExitCallbackType == InteractionInstanceTypeUtils.CallbackTypes.SyncLevelCompleted)
-                                    {
-                                        interactionInstance.InstanceActor.SwitchToPreviousOutfit();
-                                    }
-                                    break;
-                                case Sim.SyncLevel.Routed:
-                                    if (outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.SyncLevelRouted)
-                                    {
-                                        interactionInstance.InstanceActor.SwitchToAssignedOutfit(outfitAssignment);
-                                    }
-                                    break;
-                            }
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        ((IScriptErrorWindow)AppDomain.CurrentDomain.GetData("ScriptErrorWindow")).DisplayScriptError(null, ex);
-                    }
-                };
+                });
         }
 
         private static void AddInteractions(GameObject gameObject)

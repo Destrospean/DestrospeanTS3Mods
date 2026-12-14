@@ -47,7 +47,7 @@ namespace Destrospean
         /// </summary>
         /// <typeparam name="OldType">The class that holds the method to be replaced.</typeparam>
         /// <typeparam name="NewType">The class that holds the new method. Note: only the overloads defined in the new type will replace the corresponding overloads of the old type.</typeparam>
-        public static void ReplaceMethod<OldType, NewType>(string methodName)
+        private static void ReplaceMethod<OldType, NewType>(string methodName)
         {
             ReplaceMethod<OldType, NewType>(methodName, methodName);
         }
@@ -55,7 +55,7 @@ namespace Destrospean
         /// <summary>
         /// This method was borrowed from Lazy Duchess' Mono Patcher.
         /// </summary>
-        public static void ReplaceMethod(MethodInfo oldMethod, MethodInfo newMethod)
+        private static void ReplaceMethod(MethodInfo oldMethod, MethodInfo newMethod)
         {
             var replacementByteArray = new byte[40];
             Marshal.Copy(newMethod.MethodHandle.Value, replacementByteArray, 0, 40);
@@ -71,7 +71,7 @@ namespace Destrospean
         /// <param name="newMethodName">The name of the new method.</param>
         /// <typeparam name="OldType">The class that holds the method to be replaced.</typeparam>
         /// <typeparam name="NewType">The class that holds the new method. Note: only the overloads defined in the new type will replace the corresponding overloads of the old type.</typeparam>
-        public static void ReplaceMethod<OldType, NewType>(string oldMethodName, string newMethodName)
+        private static void ReplaceMethod<OldType, NewType>(string oldMethodName, string newMethodName)
         {
             foreach (var method in typeof(NewType).GetMethods((BindingFlags)0x3C))
             {

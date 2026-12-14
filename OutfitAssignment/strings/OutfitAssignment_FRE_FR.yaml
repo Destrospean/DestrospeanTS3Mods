@@ -17,14 +17,16 @@
                     ":SyncLevelCompleted": "Completed (Social)"
                 ":Title": "Select Exit Type"
             "/InteractionListDialog":
-                "/Header":
-                    ":Text": "Interaction"
-                    ":Tooltip": "The full name of the interaction"
+                "/Headers":
+                    "/Type":
+                        ":Text": "Interaction"
+                        ":Tooltip": "The full name of the interaction"
                 ":Title": "Select Interactions"
             "/NamespaceListDialog":
-                "/Header":
-                    ":Text": "Namespace"
-                    ":Tooltip": "The namespace that holds the interactions"
+                "/Headers":
+                    "/Text":
+                        ":Text": "Namespace"
+                        ":Tooltip": "The namespace that holds the interactions"
                 ":Title": "Select Namespace"
             "/OutfitCategoryDialog":
                 "/Options":
@@ -113,9 +115,10 @@
                         ":WeddingRing": "Wedding Ring"
                 ":Title": "Select Part Overrides"
             "/SimListDialog":
-                "/Header":
-                    ":Text": "Sim"
-                    ":Tooltip": "The full name and illustration of the Sim"
+                "/Headers":
+                    "/Sim":
+                        ":Text": "Sim"
+                        ":Tooltip": "The full name and illustration of the Sim"
                 ":Title": "Select Sims"
         "/Interactions":
             "/AssignOutfitCategoryToInteraction":

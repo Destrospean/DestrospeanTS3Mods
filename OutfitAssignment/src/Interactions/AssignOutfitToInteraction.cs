@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using Destrospean.OutfitAssignment.UI.Columns;
+using Destrospean.Misc;
+using Destrospean.UI.Columns;
 using Destrospean.Utils;
 using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
@@ -13,8 +14,8 @@ using Sims3.SimIFace;
 using Sims3.SimIFace.CAS;
 using Sims3.SimIFace.CustomContent;
 using Sims3.UI;
-using ComboSelectionDialog = Destrospean.OutfitAssignment.UI.Dialogs.ComboSelectionDialog;
-using ObjectPickerDialog = Destrospean.OutfitAssignment.UI.Dialogs.ObjectPickerDialog;
+using ComboSelectionDialog = Destrospean.UI.Dialogs.ComboSelectionDialog;
+using ObjectPickerDialog = Destrospean.UI.Dialogs.ObjectPickerDialog;
 
 namespace Destrospean.OutfitAssignment.Interactions
 {
@@ -31,20 +32,20 @@ namespace Destrospean.OutfitAssignment.Interactions
             public override string GetInteractionName(Sim actor, GameObject target, InteractionObjectPair iop)
             {
                 var targetSim = target as Sim;
-                return Common.Localize(targetSim != null && targetSim.IsFemale, kLocalizationKey + "/Names:Full");
+                return Localization.LocalizeString(targetSim != null && targetSim.IsFemale, sLocalizationKey + "/Names:Full");
             }
 
             public override string[] GetPath(bool isFemale)
             {
-                var basePath = Common.Localize(isFemale, kLocalizationKey + "/Paths:Base");
+                var basePath = Localization.LocalizeString(isFemale, sLocalizationKey + "/Paths:Base");
                 return TargetIsSim ? new[]
-                {
-                    basePath
-                } : new[]
-                {
-                    basePath,
-                    Common.Localize(isFemale, kLocalizationKey + "/Paths:" + (IsGlobal ? "Global" : "Individual"))
-                };
+                    {
+                        basePath
+                    } : new[]
+                    {
+                        basePath,
+                        Localization.LocalizeString(isFemale, sLocalizationKey + "/Paths:" + (IsGlobal ? "Global" : "Individual"))
+                    };
             }
 
             public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
@@ -53,16 +54,8 @@ namespace Destrospean.OutfitAssignment.Interactions
                 return targetSim == null || targetSim.SimDescription != null && targetSim.IsHuman;
             }
         }
-
-        public class DummyComparer : IComparer<string>
-        {
-            public int Compare(string a, string b)
-            {
-                return 1;
-            }
-        }
         
-        protected const string kLocalizationKey = "/Interactions/AssignOutfitToInteraction";
+        protected static readonly string sLocalizationKey = typeof(AssignOutfitToInteraction).GetLocalizationKey();
         
         public static InteractionDefinition GlobalOutfitSingleton = new Definition
             {
@@ -209,7 +202,7 @@ namespace Destrospean.OutfitAssignment.Interactions
 
         public static bool NotifyMultipleOutfitsFound(Sim targetSim, Sim targetOrActor, bool isGlobal)
         {
-            Common.Notify(Common.Localize(targetSim == null || targetSim.IsFemale, kLocalizationKey + "/Messages:Multiple" + (isGlobal ? "Global" : "Individual") + "OutfitsForInteractionsFound", targetOrActor), targetSim.GetSimDescription(), StyledNotification.NotificationStyle.kSystemMessage);
+            CommonUtils.Notify(Localization.LocalizeString(targetSim == null || targetSim.IsFemale, sLocalizationKey + "/Messages:Multiple" + (isGlobal ? "Global" : "Individual") + "OutfitsForInteractionsFound", targetOrActor), targetSim.GetSimDescription(), StyledNotification.NotificationStyle.kSystemMessage);
             return true;
         }
 
@@ -221,9 +214,11 @@ namespace Destrospean.OutfitAssignment.Interactions
 
         public static bool RunInternal(bool isGlobal, bool isPartial, Sim actor, GameObject target)
         {
-            Sim targetSim = isGlobal ? null : target as Sim ?? actor,
-            targetOrActor = targetSim ?? actor;
-            if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.FindAll(InteractionInstanceTypeUtils.InteractionInstanceTypes, x => !OutfitAssignmentUtils.OutfitAssignments.Exists(y => (y.SimDescription == null && targetSim.GetSimDescription() == null || y.SimDescription != null && targetSim.GetSimDescription() != null && y.SimDescription.SimDescriptionId == targetSim.GetSimDescription().SimDescriptionId) && (targetSim != null || y.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix())) && y.InteractionInstanceType == x.FullName))) && TryGetEntryCallbackType(targetSim, actor, selectedInteractionInstanceTypes[0], out var entryCallbackType) && TryGetExitCallbackType(targetSim, actor, selectedInteractionInstanceTypes[0], out var exitCallbackType))
+            var targetSim = isGlobal ? null : target as Sim ?? actor;
+            var targetOrActor = targetSim ?? actor;
+            InteractionInstanceTypeUtils.CallbackTypes? entryCallbackType = null;
+            InteractionInstanceTypeUtils.CallbackTypes? exitCallbackType = null;
+            if (InteractionInstanceTypeUtils.TryGetSelectedInteractionInstanceTypes(out var selectedInteractionInstanceTypes, Array.FindAll(InteractionInstanceTypeUtils.InteractionInstanceTypes, x => !OutfitAssignmentUtils.OutfitAssignments.Exists(y => (y.SimDescription == null && targetSim.GetSimDescription() == null || y.SimDescription != null && targetSim.GetSimDescription() != null && y.SimDescription.SimDescriptionId == targetSim.GetSimDescription().SimDescriptionId) && (targetSim != null || y.SpecialOutfitKey.StartsWith(actor.GetGlobalAssignedOutfitPrefix())) && y.InteractionInstanceType == x.FullName))) && TryGetEntryCallbackType(targetSim, ref entryCallbackType) && TryGetExitCallbackType(targetSim, ref exitCallbackType))
             {
                 var specialOutfitKey = "";
                 foreach (var interactionInstanceType in selectedInteractionInstanceTypes)
@@ -348,63 +343,61 @@ namespace Destrospean.OutfitAssignment.Interactions
             }
         }
 
-        public static bool TryGetEntryCallbackType(Sim sim, Sim fallbackSim, Type interactionInstanceType, out InteractionInstanceTypeUtils.CallbackTypes? callbackType)
+        public static bool TryGetEntryCallbackType(Sim sim, ref InteractionInstanceTypeUtils.CallbackTypes? callbackType)
         {
-            const string localizationKey = "/Dialogs/EntryCallbackTypeDialog";
-            if (ComboSelectionDialog.Show(Common.Localize(sim != null && sim.IsFemale, localizationKey + ":Title"), new SortedDictionary<string, object>(new DummyComparer())
+            const string entryKey = "Destrospean/OutfitAssignment/Dialogs/EntryCallbackTypeDialog";
+            if (ComboSelectionDialog.Show(Localization.LocalizeString(sim != null && sim.IsFemale, entryKey + ":Title"), new SortedDictionary<string, object>(new DummyComparer())
                 {
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:InteractionStarted"),
+                        Localization.LocalizeString(sim != null && sim.IsFemale, entryKey + "/Options:InteractionStarted"),
                         nameof(InteractionInstanceTypeUtils.CallbackTypes.InteractionStarted)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:StandardEntry"),
+                        Localization.LocalizeString(sim != null && sim.IsFemale, entryKey + "/Options:StandardEntry"),
                         nameof(InteractionInstanceTypeUtils.CallbackTypes.StandardEntry)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:SyncLevelRouted"),
+                        Localization.LocalizeString(sim != null && sim.IsFemale, entryKey + "/Options:SyncLevelRouted"),
                         nameof(InteractionInstanceTypeUtils.CallbackTypes.SyncLevelRouted)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:SyncLevelCommitted"),
+                        Localization.LocalizeString(sim != null && sim.IsFemale, entryKey + "/Options:SyncLevelCommitted"),
                         nameof(InteractionInstanceTypeUtils.CallbackTypes.SyncLevelCommitted)
                     }
-                }, sim.GetSimDescription().TryGetOutfitAssignment(interactionInstanceType, out var outfitAssignment, fallbackSim.SimDescription) ? (outfitAssignment.EntryCallbackType == InteractionInstanceTypeUtils.CallbackTypes.OutfitChanged ? InteractionInstanceTypeUtils.CallbackTypes.StandardEntry : outfitAssignment.EntryCallbackType).ToString() : nameof(InteractionInstanceTypeUtils.CallbackTypes.InteractionStarted)) is string text)
+                }, callbackType == null ? nameof(InteractionInstanceTypeUtils.CallbackTypes.InteractionStarted) : callbackType == InteractionInstanceTypeUtils.CallbackTypes.OutfitChanged ? nameof(InteractionInstanceTypeUtils.CallbackTypes.StandardEntry) : callbackType.Value.ToString()) is string text)
             {
                 callbackType = (InteractionInstanceTypeUtils.CallbackTypes)Enum.Parse(typeof(InteractionInstanceTypeUtils.CallbackTypes), text);
                 return true;
             }
-            callbackType = null;
             return false;
         }
 
-        public static bool TryGetExitCallbackType(Sim sim, Sim fallbackSim, Type interactionInstanceType, out InteractionInstanceTypeUtils.CallbackTypes? callbackType)
+        public static bool TryGetExitCallbackType(Sim sim, ref InteractionInstanceTypeUtils.CallbackTypes? callbackType)
         {
-            const string localizationKey = "/Dialogs/ExitCallbackTypeDialog";
-            if (ComboSelectionDialog.Show(Common.Localize(sim != null && sim.IsFemale, localizationKey + ":Title"), new SortedDictionary<string, object>(new DummyComparer())
+            const string entryKey = "Destrospean/OutfitAssignment/Dialogs/ExitCallbackTypeDialog";
+            if (ComboSelectionDialog.Show(Localization.LocalizeString(sim != null && sim.IsFemale, entryKey + ":Title"), new SortedDictionary<string, object>(new DummyComparer())
                 {
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:InteractionEnded"),
+                        Localization.LocalizeString(sim != null && sim.IsFemale, entryKey + "/Options:InteractionEnded"),
                         nameof(InteractionInstanceTypeUtils.CallbackTypes.InteractionEnded)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:StandardExit"),
+                        Localization.LocalizeString(sim != null && sim.IsFemale, entryKey + "/Options:StandardExit"),
                         nameof(InteractionInstanceTypeUtils.CallbackTypes.StandardExit)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:SyncLevelCompleted"),
+                        Localization.LocalizeString(sim != null && sim.IsFemale, entryKey + "/Options:SyncLevelCompleted"),
                         nameof(InteractionInstanceTypeUtils.CallbackTypes.SyncLevelCompleted)
                     },
                     {
-                        Common.Localize(sim != null && sim.IsFemale, localizationKey + "/Options:Never"),
+                        Localization.LocalizeString(sim != null && sim.IsFemale, entryKey + "/Options:Never"),
                         nameof(InteractionInstanceTypeUtils.CallbackTypes.Never)
                     }
-                }, sim.GetSimDescription().TryGetOutfitAssignment(interactionInstanceType, out var outfitAssignment, fallbackSim.SimDescription) ? outfitAssignment.ExitCallbackType.ToString() : nameof(InteractionInstanceTypeUtils.CallbackTypes.InteractionEnded)) is string text)
+                }, callbackType == null ? nameof(InteractionInstanceTypeUtils.CallbackTypes.InteractionEnded) : callbackType.Value.ToString()) is string text)
             {
                 callbackType = (InteractionInstanceTypeUtils.CallbackTypes)Enum.Parse(typeof(InteractionInstanceTypeUtils.CallbackTypes), text);
                 return true;
             }
-            callbackType = null;
             return false;
         }
     }
