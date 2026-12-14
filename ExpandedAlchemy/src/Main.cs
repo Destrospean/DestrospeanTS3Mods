@@ -305,13 +305,13 @@ namespace Destrospean.ExpandedAlchemy
                                             RockGemMetalBase.sCutData.RemoveAt(foundIndex);
                                         }
                                         var cutData = new RockGemMetalBase.CutData
-                                        {
-                                            Name = name,
-                                            CutName = row["cutString"],
-                                            Multiplier = ParserFunctions.ParseFloat(row["Multiplier"], 1.5f),
-                                            NumberOfCuts = ParserFunctions.ParseInt(row["Cuts"], 5),
-                                            CostToCut = ParserFunctions.ParseInt(row["Cost"], 100)
-                                        };
+                                            {
+                                                Name = name,
+                                                CutName = row["cutString"],
+                                                Multiplier = ParserFunctions.ParseFloat(row["Multiplier"], 1.5f),
+                                                NumberOfCuts = ParserFunctions.ParseInt(row["Cuts"], 5),
+                                                CostToCut = ParserFunctions.ParseInt(row["Cost"], 100)
+                                            };
                                         RockGemMetalBase.sCutData.Add(cutData);
                                         if (Gem.sToughestCut == null || Gem.sToughestCut.NumberOfCuts < cutData.NumberOfCuts)
                                         {
