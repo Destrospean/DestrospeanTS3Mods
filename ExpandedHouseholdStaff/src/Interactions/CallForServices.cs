@@ -146,9 +146,9 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Interactions
             public override string[] GetPath(bool isFemale)
             {
                 return new[]
-                {
-                    Phone.LocalizeString("Services") + Localization.Ellipsis
-                };
+                    {
+                        Phone.LocalizeString("Services") + Localization.Ellipsis
+                    };
             }
 
             public override bool Test(Sim actor, Phone target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)

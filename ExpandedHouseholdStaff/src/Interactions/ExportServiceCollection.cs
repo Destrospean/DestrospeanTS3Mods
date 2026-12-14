@@ -25,9 +25,9 @@ namespace Destrospean.ExpandedHouseholdStaff.Interactions
             public override string[] GetPath(bool isFemale)
             {
                 return new[]
-                {
-                    Localization.LocalizeString(isFemale, LocalizationKey + ":Path")
-                };
+                    {
+                        Localization.LocalizeString(isFemale, LocalizationKey + ":Path")
+                    };
             }
 
             public override bool Test(Sim actor, GameObject target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)

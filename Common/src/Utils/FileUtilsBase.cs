@@ -190,13 +190,13 @@ namespace Destrospean.Utils
             var stringBuilder = new StringBuilder();
             using (var stringWriter = new Utf8StringWriter(stringBuilder))
             {
-                using (var xmlWriter = XmlWriter.Create(stringWriter, new XmlWriterSettings
-                       {
-                           Encoding = Encoding.UTF8,
-                           Indent = true,
-                           IndentChars = "  ",
-                           OmitXmlDeclaration = false
-                       }))
+                using (var xmlWriter = XmlWriter.Create(stringWriter, new XmlWriterSettings 
+                    {
+                        Encoding = Encoding.UTF8,
+                        Indent = true,
+                        IndentChars = "  ",
+                        OmitXmlDeclaration = false
+                    }))
                 {
                     xmlDocument.WriteTo(xmlWriter);
                     xmlWriter.Flush();
