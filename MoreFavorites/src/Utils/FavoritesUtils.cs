@@ -10,7 +10,7 @@ using Sims3.SimIFace;
 using Sims3.SimIFace.CAS;
 using Sims3.UI.CAS;
 
-namespace Destrospean.MoreFavorites
+namespace Destrospean.Utils.MoreFavorites
 {
     public static class FavoritesUtils
     {

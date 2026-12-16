@@ -1,5 +1,6 @@
 ﻿using System;
 using Destrospean.Utils;
+using Destrospean.Utils.MoreFavorites;
 using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Objects.Appliances;
 using Sims3.Gameplay.Objects.CookingObjects;

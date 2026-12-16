@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
-using Destrospean.Utils;
 using NRaas.CommonSpace.Selection;
 using NRaas.MasterControllerSpace.SelectionCriteria;
 using NRaas.MasterControllerSpace.Sims.Intermediate.Favorites;
@@ -13,7 +12,7 @@ using Sims3.SimIFace.CAS;
 using Sims3.UI.CAS;
 using Tuning = Sims3.Gameplay.Destrospean.MoreFavorites;
 
-namespace Destrospean.MoreFavorites
+namespace Destrospean.Utils.MoreFavorites
 {
     public class NRaasMasterControllerIntegration
     {
