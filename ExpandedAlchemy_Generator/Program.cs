@@ -155,13 +155,13 @@ namespace Destrospean.ExpandedAlchemy.Generator
                         }
                     }
                 }
-                package.AddResource(new ResourceKey(0x220557DA, 0, stblKeyInstance), stblResources[i].Stream, true);
+                package.AddResource(new ResourceKey(0x220557DA, 0x00000000, stblKeyInstance), stblResources[i].Stream, true);
                 nameMapResource.Add(stblKeyInstance, stblName);
             }
             nameMapResource.Add(s3saKeyInstance, assemblyName);
-            package.AddResource(new ResourceKey(0x166038C, 0, 0), nameMapResource.Stream, true);
-            package.AddResource(new ResourceKey(0x333406C, 0, s3saKeyInstance), xmlStream, true);
-            package.AddResource(new ResourceKey(0x73FAA07, 0, s3saKeyInstance), new ScriptResource.ScriptResource(0, null)
+            package.AddResource(new ResourceKey(0x0166038C, 0x00000000, 0x0000000000000000), nameMapResource.Stream, true);
+            package.AddResource(new ResourceKey(0x0333406C, 0x00000000, s3saKeyInstance), xmlStream, true);
+            package.AddResource(new ResourceKey(0x073FAA07, 0x00000000, s3saKeyInstance), new ScriptResource.ScriptResource(0, null)
                 {
                     Assembly = new BinaryReader(assemblyStream)
                 }.Stream, true);

@@ -398,7 +398,7 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Services
             {
                 return true;
             }
-            if ((sim.AgeAfterInstantiation & Profile.ValidAges) == 0)
+            if ((sim.AgeAfterInstantiation & Profile.ValidAges) == CASAgeGenderFlags.None)
             {
                 return true;
             }
@@ -406,7 +406,7 @@ namespace Sims3.Gameplay.Destrospean.ExpandedHouseholdStaff.Services
             {
                 return true;
             }
-            return sim.DeathStyle != 0;
+            return sim.DeathStyle != SimDescription.DeathType.None;
         }
 
         public override void UpdateCreatedSim(Sim sim)

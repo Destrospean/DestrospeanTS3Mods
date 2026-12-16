@@ -49,47 +49,47 @@ namespace Destrospean.MoreFavorites.Generator
                 using (var attributes = new ImageAttributes())
                 {
                     attributes.SetColorMatrix(new ColorMatrix(new[]
-                    {
+                        {
                             new[]
-                            {
-                                (float)color.R / byte.MaxValue,
-                                0,
-                                0,
-                                0,
-                                0
-                            },
+                                {
+                                    (float)color.R / byte.MaxValue,
+                                    0f,
+                                    0f,
+                                    0f,
+                                    0f
+                                },
                             new[]
-                            {
-                                0,
-                                (float)color.G / byte.MaxValue,
-                                0,
-                                0,
-                                0
-                            },
+                                {
+                                    0f,
+                                    (float)color.G / byte.MaxValue,
+                                    0f,
+                                    0f,
+                                    0f
+                                },
                             new[]
-                            {
-                                0,
-                                0,
-                                (float)color.B / byte.MaxValue,
-                                0,
-                                0
-                            },
-                            new float[]
-                            {
-                                0,
-                                0,
-                                0,
-                                1,
-                                0
-                            },
-                            new float[]
-                            {
-                                0,
-                                0,
-                                0,
-                                0,
-                                1
-                            }
+                                {
+                                    0f,
+                                    0f,
+                                    (float)color.B / byte.MaxValue,
+                                    0f,
+                                    0f
+                                },
+                            new[]
+                                {
+                                    0f,
+                                    0f,
+                                    0f,
+                                    1f,
+                                    0f
+                                },
+                            new[]
+                                {
+                                    0f,
+                                    0f,
+                                    0f,
+                                    0f,
+                                    1f
+                                }
                         }));
                     graphics.DrawImage(source, new Rectangle(0, 0, source.Width, source.Height), 0, 0, source.Width, source.Height, GraphicsUnit.Pixel, attributes);
                 }
@@ -252,7 +252,7 @@ namespace Destrospean.MoreFavorites.Generator
                         stblResources[i].Add(FNV64.GetHash("Gameplay/Excel/Stereo/Stations:" + stationName), string.IsNullOrEmpty(groupDisplayName) ? "Gameplay/Excel/Stereo/Stations:" + stationName : groupDisplayName);
                     }
                 }
-                package.AddResource(new ResourceKey(0x220557DA, 0, stblKeyInstance), stblResources[i].Stream, true);
+                package.AddResource(new ResourceKey(0x220557DA, 0x00000000, stblKeyInstance), stblResources[i].Stream, true);
                 nameMapResource.Add(stblKeyInstance, stblName);
             }
             foreach (var favoriteColorElement in favoriteColorElements)
@@ -270,8 +270,8 @@ namespace Destrospean.MoreFavorites.Generator
                 var smallIMAGStream = new MemoryStream();
                 Colorize(largeColorIMAG, Color.FromArgb((int)(argb | 0xFF000000))).Save(largeIMAGStream, ImageFormat.Png);
                 Colorize(smallColorIMAG, Color.FromArgb((int)(argb | 0xFF000000))).Save(smallIMAGStream, ImageFormat.Png);
-                package.AddResource(new ResourceKey(0x2F7D0004, 0, largeIMAGKeyInstance), largeIMAGStream, true);
-                package.AddResource(new ResourceKey(0x2F7D0004, 0, smallIMAGKeyInstance), smallIMAGStream, true);
+                package.AddResource(new ResourceKey(0x2F7D0004, 0x00000000, largeIMAGKeyInstance), largeIMAGStream, true);
+                package.AddResource(new ResourceKey(0x2F7D0004, 0x00000000, smallIMAGKeyInstance), smallIMAGStream, true);
                 if (!nameMapResource.ContainsKey(largeIMAGKeyInstance))
                 {
                     nameMapResource.Add(largeIMAGKeyInstance, imageKeyInstanceBase + "_r2");
@@ -294,8 +294,8 @@ namespace Destrospean.MoreFavorites.Generator
                 var smallIMAGStream = new MemoryStream();
                 largeFoodIMAG.Save(largeIMAGStream, ImageFormat.Png);
                 smallFoodIMAG.Save(smallIMAGStream, ImageFormat.Png);
-                package.AddResource(new ResourceKey(0x2F7D0004, 0, largeIMAGKeyInstance), largeIMAGStream, true);
-                package.AddResource(new ResourceKey(0x2F7D0004, 0, smallIMAGKeyInstance), smallIMAGStream, true);
+                package.AddResource(new ResourceKey(0x2F7D0004, 0x00000000, largeIMAGKeyInstance), largeIMAGStream, true);
+                package.AddResource(new ResourceKey(0x2F7D0004, 0x00000000, smallIMAGKeyInstance), smallIMAGStream, true);
                 if (!nameMapResource.ContainsKey(largeIMAGKeyInstance))
                 {
                     nameMapResource.Add(largeIMAGKeyInstance, largeIMAGKey);
@@ -318,8 +318,8 @@ namespace Destrospean.MoreFavorites.Generator
                 var smallIMAGStream = new MemoryStream();
                 largeMusicIMAG.Save(largeIMAGStream, ImageFormat.Png);
                 smallMusicIMAG.Save(smallIMAGStream, ImageFormat.Png);
-                package.AddResource(new ResourceKey(0x2F7D0004, 0, largeIMAGKeyInstance), largeIMAGStream, true);
-                package.AddResource(new ResourceKey(0x2F7D0004, 0, smallIMAGKeyInstance), smallIMAGStream, true);
+                package.AddResource(new ResourceKey(0x2F7D0004, 0x00000000, largeIMAGKeyInstance), largeIMAGStream, true);
+                package.AddResource(new ResourceKey(0x2F7D0004, 0x00000000, smallIMAGKeyInstance), smallIMAGStream, true);
                 if (!nameMapResource.ContainsKey(largeIMAGKeyInstance))
                 {
                     nameMapResource.Add(largeIMAGKeyInstance, largeIMAGKey);
@@ -330,9 +330,9 @@ namespace Destrospean.MoreFavorites.Generator
                 }
             }
             nameMapResource.Add(s3saKeyInstance, assemblyName);
-            package.AddResource(new ResourceKey(0x166038C, 0, 0), nameMapResource.Stream, true);
-            package.AddResource(new ResourceKey(0x333406C, 0, s3saKeyInstance), xmlStream, true);
-            package.AddResource(new ResourceKey(0x73FAA07, 0, s3saKeyInstance), new ScriptResource.ScriptResource(0, null)
+            package.AddResource(new ResourceKey(0x166038C, 0x00000000, 0x0000000000000000), nameMapResource.Stream, true);
+            package.AddResource(new ResourceKey(0x333406C, 0x00000000, s3saKeyInstance), xmlStream, true);
+            package.AddResource(new ResourceKey(0x73FAA07, 0x00000000, s3saKeyInstance), new ScriptResource.ScriptResource(0, null)
                 {
                     Assembly = new BinaryReader(assemblyStream)
                 }.Stream, true);

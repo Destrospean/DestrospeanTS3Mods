@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Destrospean.Utils;
 using NRaas.CommonSpace.Selection;
 using NRaas.MasterControllerSpace.SelectionCriteria;
 using NRaas.MasterControllerSpace.Sims.Intermediate.Favorites;
@@ -61,7 +62,7 @@ namespace Destrospean.MoreFavorites
                     var options = new List<PreferenceFood.Item>();
                     foreach (FavoriteFoodType foodType in Enum.GetValues(typeof(FavoriteFoodType)))
                     {
-                        if (0 < foodType && foodType < FavoriteFoodType.Count)
+                        if (FavoriteFoodType.None < foodType && foodType < FavoriteFoodType.Count)
                         {
                             if (!Tuning.kAllowBlacklistedFavoritesInMasterControllerDialogs && foodType.IsBlacklisted() || !Tuning.kAllowHiddenFavoritesInMasterControllerDialogs && foodType.IsHidden())
                             {
@@ -107,7 +108,7 @@ namespace Destrospean.MoreFavorites
                     var options = new List<PreferenceMusic.Item>();
                     foreach (FavoriteMusicType musicType in Enum.GetValues(typeof(FavoriteMusicType)))
                     {
-                        if (0 < musicType && musicType < FavoriteMusicType.Count)
+                        if (FavoriteMusicType.None < musicType && musicType < FavoriteMusicType.Count)
                         {
                             if (!Tuning.kAllowBlacklistedFavoritesInMasterControllerDialogs && musicType.IsBlacklisted() || !Tuning.kAllowHiddenFavoritesInMasterControllerDialogs && musicType.IsHidden())
                             {
@@ -149,16 +150,16 @@ namespace Destrospean.MoreFavorites
             {
                 typeof(PreferenceMusic.Item).GetField("mValue", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(this, value);
                 typeof(PreferenceMusic.Item).GetField("mName", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(this, CASCharacter.GetFavoriteMusic(value));
-                ((PreferenceMusic.Item)(object)this).SetThumbnail(ResourceKey.CreatePNGKey(CASCharacter.GetFavoriteMusicPngName(value), FavoritesUtils.FavoriteMusicDictionary.ContainsKey(storeType) ? 0 : ResourceUtils.ProductVersionToGroupId(Responder.Instance.GetProductVersionForStereoStation(storeType))));
+                ((PreferenceMusic.Item)(object)this).SetThumbnail(ResourceKey.CreatePNGKey(CASCharacter.GetFavoriteMusicPngName(value), FavoritesUtils.FavoriteMusicDictionary.ContainsKey(storeType) ? 0x00000000 : ResourceUtils.ProductVersionToGroupId(Responder.Instance.GetProductVersionForStereoStation(storeType))));
             }
         }
 
         public static void Init()
         {
-            Main.ReplaceMethod(typeof(ChangeFavoriteColor).GetMethod("Run", BindingFlags.NonPublic | BindingFlags.Instance), typeof(ChangeFavoriteColorPatch).GetMethod("Run"));
-            Main.ReplaceMethod(typeof(ChangeFavoriteFood).GetMethod("Run", BindingFlags.NonPublic | BindingFlags.Instance), typeof(ChangeFavoriteFoodPatch).GetMethod("Run"));
-            Main.ReplaceMethod(typeof(ChangeFavoriteMusic).GetMethod("Run", BindingFlags.NonPublic | BindingFlags.Instance), typeof(ChangeFavoriteMusicPatch).GetMethod("Run"));
-            Main.ReplaceMethod(typeof(PreferenceMusic.Item).GetMethod("SetValue"), typeof(PreferenceMusicItemPatch).GetMethod("SetValue"));
+            CommonUtils.ReplaceMethod<ChangeFavoriteColor, ChangeFavoriteColorPatch>(nameof(ChangeFavoriteColorPatch.Run));
+            CommonUtils.ReplaceMethod<ChangeFavoriteFood, ChangeFavoriteFoodPatch>(nameof(ChangeFavoriteFoodPatch.Run));
+            CommonUtils.ReplaceMethod<ChangeFavoriteMusic,ChangeFavoriteMusicPatch>(nameof(ChangeFavoriteMusicPatch.Run));
+            CommonUtils.ReplaceMethod<PreferenceMusic.Item, PreferenceMusicItemPatch>(nameof(PreferenceMusicItemPatch.SetValue));
         }
     }
 }

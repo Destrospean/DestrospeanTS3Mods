@@ -354,7 +354,7 @@ namespace Destrospean.MoreFavorites
 
         public static double GetDistance(Color a, Color b)
         {
-            return Math.Sqrt(Math.Pow(a.Red - b.Red, 2) + Math.Pow(a.Green - b.Green, 2) + Math.Pow(a.Blue - b.Blue, 2));
+            return Math.Sqrt(Math.Pow(a.Red - b.Red, 2.0) + Math.Pow(a.Green - b.Green, 2.0) + Math.Pow(a.Blue - b.Blue, 2.0));
         }
 
         public static string GetMaterialStateName(this FutureBar.OrderDrinks.Definition definition)
@@ -372,7 +372,7 @@ namespace Destrospean.MoreFavorites
                 {
                     continue;
                 }
-                var reader = Simulator.ReadXml(new ResourceKey(ResourceUtils.HashString64(assembly.GetName().Name), 0x333406C, 0));
+                var reader = Simulator.ReadXml(new ResourceKey(ResourceUtils.HashString64(assembly.GetName().Name), 0x0333406C, 0x00000000));
                 while (reader.Read())
                 {
                     if (reader.NodeType == XmlNodeType.Element)
@@ -517,7 +517,7 @@ namespace Destrospean.MoreFavorites
 
         public static bool IsFavoriteOfSim(this Recipe recipe, ISimDescription simDescription)
         {
-            return simDescription.FavoriteFood != 0 && recipe != null && (recipe.Favorite == simDescription.FavoriteFood || FavoriteFoodDictionary.TryGetValue(simDescription.FavoriteFood, out var favoriteFood) && (favoriteFood.Name == recipe.Key || new List<FavoriteFoodType>(FavoriteFoodDictionary.Keys).Exists(x => !x.IsBlacklisted() && FavoriteFoodDictionary[x].Parent == favoriteFood.Name && FavoriteFoodDictionary[x].Name == recipe.Key)));
+            return simDescription.FavoriteFood != FavoriteFoodType.None && recipe != null && (recipe.Favorite == simDescription.FavoriteFood || FavoriteFoodDictionary.TryGetValue(simDescription.FavoriteFood, out var favoriteFood) && (favoriteFood.Name == recipe.Key || new List<FavoriteFoodType>(FavoriteFoodDictionary.Keys).Exists(x => !x.IsBlacklisted() && FavoriteFoodDictionary[x].Parent == favoriteFood.Name && FavoriteFoodDictionary[x].Name == recipe.Key)));
         }
 
         public static bool IsFavoriteOfSim(this StereoStationData stereoStationData, ISimDescription simDescription)
@@ -579,8 +579,9 @@ namespace Destrospean.MoreFavorites
                     return GameUtils.IsInstalled(ProductVersion.SP9);
                 case FavoriteMusicType.FutureWorld:
                     return GameUtils.IsInstalled(ProductVersion.EP11);
+                default:
+                    return true;
             }
-            return true;
         }
     }
 }

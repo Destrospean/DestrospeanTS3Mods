@@ -46,19 +46,19 @@ namespace Destrospean.MoreFavorites
                     sender.Tick += OnFavoritesVisibilityTick;
                     switch (sender.ID)
                     {
-                        case 100663297:
+                        case 100663297u:
                             {
                                 Array visibleFavorites = Array.FindAll((FavoriteFoodType[])GetInstalledFavoriteFoodList(), x => !x.IsBlacklisted() && !x.IsHidden());
                                 PopulateFavoritesGrid(mGridFavoriteFood, visibleFavorites, 0, visibleFavorites.Length);
                                 break;
                             }
-                        case 100663301:
+                        case 100663301u:
                             {
                                 Array visibleFavorites = Array.FindAll((FavoriteMusicType[])GetInstalledFavoriteMusicList(), x => !x.IsBlacklisted() && !x.IsHidden());
                                 PopulateFavoritesGrid(mGridFavoriteMusic, visibleFavorites, 0, visibleFavorites.Length);
                                 break;
                             }
-                        case 100663305:
+                        case 100663305u:
                             {
                                 Array visibleFavorites = Array.FindAll(CASCharacter.kColors, x => !x.IsBlacklisted() && !x.IsHidden());
                                 PopulateFavoritesGrid(mGridFavoriteColor, visibleFavorites, 0, visibleFavorites.Length);
@@ -80,42 +80,42 @@ namespace Destrospean.MoreFavorites
                 for (var i = startIndex; i < endIndex; i++)
                 {
                     var favorite = favoritesList.GetValue(i);
-                    var layout = UIManager.LoadLayout(ResourceKey.CreateUILayoutKey("FavoritesGridItem", 0));
+                    var layout = UIManager.LoadLayout(ResourceKey.CreateUILayoutKey("FavoritesGridItem", 0x00000000));
                     var window = (Window)layout.GetWindowByExportID(1);
-                    var imageDrawable = (ImageDrawable)((Window)window.GetChildByID(32, false)).Drawable;
+                    var imageDrawable = (ImageDrawable)((Window)window.GetChildByID(32u, false)).Drawable;
                     var isCurrentFavorite = false;
-                    if (favorite is FavoriteFoodType favoriteFoodType)
+                    switch (favorite)
                     {
-                        var recipe = Responder.Instance.CASModel.GetRecipe(favoriteFoodType) ?? (FavoritesUtils.FavoriteFoodDictionary.TryGetValue(favoriteFoodType, out var favoriteFood) ? favoriteFood.Recipe : null);
-                        if (recipe != null)
-                        {
-                            if (mSim.IsVegetarian)
+                        case FavoriteFoodType favoriteFoodType:
+                            var recipe = Responder.Instance.CASModel.GetRecipe(favoriteFoodType) ?? (FavoritesUtils.FavoriteFoodDictionary.TryGetValue(favoriteFoodType, out var favoriteFood) ? favoriteFood.Recipe : null);
+                            if (recipe != null)
                             {
-                                if (!recipe.IsVegetarian && !recipe.HasVegetarianAlternative)
+                                if (mSim.IsVegetarian)
                                 {
-                                    continue;
+                                    if (!recipe.IsVegetarian && !recipe.HasVegetarianAlternative)
+                                    {
+                                        continue;
+                                    }
+                                    window.TooltipText = recipe.GenericVegetarianName;
                                 }
-                                window.TooltipText = recipe.GenericVegetarianName;
+                                else
+                                {
+                                    window.TooltipText = recipe.GenericName;
+                                }
+                                imageDrawable.Image = CASCharacter.GetFavoriteFoodIcon(favoriteFoodType);
+                                isCurrentFavorite = favoriteFoodType == mResult.mFavoriteFood;
                             }
-                            else
-                            {
-                                window.TooltipText = recipe.GenericName;
-                            }
-                            imageDrawable.Image = CASCharacter.GetFavoriteFoodIcon(favoriteFoodType);
-                            isCurrentFavorite = favoriteFoodType == mResult.mFavoriteFood;
-                        }
-                    }
-                    else if (favorite is FavoriteMusicType favoriteMusicType)
-                    {
-                        window.TooltipText = CASCharacter.GetFavoriteMusicName(favoriteMusicType);
-                        imageDrawable.Image = CASCharacter.GetFavoriteMusicIcon(favoriteMusicType);
-                        isCurrentFavorite = favoriteMusicType == mResult.mFavoriteMusic;
-                    }
-                    else if (favorite is CASCharacter.NameColorPair nameColorPair)
-                    {
-                        window.TooltipText = CASCharacter.GetLocalizedColorName(nameColorPair.mName);
-                        imageDrawable.Image = CASCharacter.GetFavoriteColorIcon(nameColorPair.mColor);
-                        isCurrentFavorite = nameColorPair.mColor.ARGB == favoriteColor.ARGB;
+                            break;
+                        case FavoriteMusicType favoriteMusicType:
+                            window.TooltipText = CASCharacter.GetFavoriteMusicName(favoriteMusicType);
+                            imageDrawable.Image = CASCharacter.GetFavoriteMusicIcon(favoriteMusicType);
+                            isCurrentFavorite = favoriteMusicType == mResult.mFavoriteMusic;
+                            break;
+                        case CASCharacter.NameColorPair nameColorPair:
+                            window.TooltipText = CASCharacter.GetLocalizedColorName(nameColorPair.mName);
+                            imageDrawable.Image = CASCharacter.GetFavoriteColorIcon(nameColorPair.mColor);
+                            isCurrentFavorite = nameColorPair.mColor.ARGB == favoriteColor.ARGB;
+                            break;
                     }
                     grid.AddItem(new ItemGridCellItem(window, favorite));
                     if (isCurrentFavorite)
@@ -149,7 +149,7 @@ namespace Destrospean.MoreFavorites
                 {
                 }
                 var favoriteColor = mResult.mFavoriteColor;
-                if (!missingFavoritesOnly || favoriteColor.ARGB == 0)
+                if (!missingFavoritesOnly || favoriteColor.ARGB == 0u)
                 {
                     Array visibleFavoriteColorList = Array.FindAll(CASCharacter.kColors, x => !x.IsBlacklisted() && !x.IsHidden());
                     favoriteColor = ((CASCharacter.NameColorPair)visibleFavoriteColorList.GetValue(random.Next(0, visibleFavoriteColorList.Length))).mColor;
@@ -256,10 +256,10 @@ namespace Destrospean.MoreFavorites
                         mCurrentStateMachine.SetPropActor("utensil", mPropHandle);
                     }
                 }
-                mCurrentStateMachine.AddOneShotScriptEventHandler(101, new ObjectHideHelper(Target).Callback);
-                mCurrentStateMachine.AddOneShotScriptEventHandler(105, ParentFoodToContainer);
-                mCurrentStateMachine.AddPersistentScriptEventHandler(501, StartSloppyVFX);
-                mCurrentStateMachine.AddPersistentScriptEventHandler(502, StopSloppyVFX);
+                mCurrentStateMachine.AddOneShotScriptEventHandler(101u, new ObjectHideHelper(Target).Callback);
+                mCurrentStateMachine.AddOneShotScriptEventHandler(105u, ParentFoodToContainer);
+                mCurrentStateMachine.AddPersistentScriptEventHandler(501u, StartSloppyVFX);
+                mCurrentStateMachine.AddPersistentScriptEventHandler(502u, StopSloppyVFX);
                 if (eatingPosture == EatingPosture.living)
                 {
                     Seat.EnsureLivingChairPosture(Actor);
@@ -323,13 +323,13 @@ namespace Destrospean.MoreFavorites
                                 mTimeWaitForOtherStarted = SimClock.CurrentTime();
                                 Actor.RemoveExitReason(ExitReason.Finished);
                                 Actor.TryGroupTalk();
-                                DoLoop(ExitReason.Default, WaitForOthersLoopCallback, null, 5);
+                                DoLoop(ExitReason.Default, WaitForOthersLoopCallback, null, 5f);
                                 Actor.UnregisterGroupTalk();
                             }
                         }
                         if (Target.CanBeCleanedUp && !ShouldDestroyContainer)
                         {
-                            if (RandomUtil.RandomChance(Actor.HasTrait(TraitNames.Slob) || Target.Recipe != null && Actor.SimDescription.IsGhost && Target.Recipe.Key == "Ambrosia" || Actor.LotCurrent.IsCommunityLot && Target is IPaperContainer ? 0 : Actor.HasTrait(TraitNames.Neat) ? 100 : Food.CleanupChance))
+                            if (RandomUtil.RandomChance(Actor.HasTrait(TraitNames.Slob) || Target.Recipe != null && Actor.SimDescription.IsGhost && Target.Recipe.Key == "Ambrosia" || Actor.LotCurrent.IsCommunityLot && Target is IPaperContainer ? 0f : Actor.HasTrait(TraitNames.Neat) ? 100f : Food.CleanupChance))
                             {
                                 TryPushCleanup();
                             }
@@ -355,7 +355,7 @@ namespace Destrospean.MoreFavorites
                         }
                     }
                 }
-                Food.PostEat(Actor, Target as GameObject, mIsSufficientlyFullForStuffed, HungerGiven > 0, mHasFatDelta);
+                Food.PostEat(Actor, Target as GameObject, mIsSufficientlyFullForStuffed, HungerGiven > 0f, mHasFatDelta);
                 if (Target.Recipe != null && !Target.Recipe.IsSnack)
                 {
                     Target.Recipe.LearnFromEating(Actor);
@@ -405,7 +405,7 @@ namespace Destrospean.MoreFavorites
                 return succeeded;
             }
 
-            public bool RunIcarusAllSortsOverride()
+            public bool Run_IcarusAllSortsOverride()
             {
                 if (Actor.Posture != null && !Actor.Posture.Satisfies(CommodityKind.Sitting, null))
                 {
@@ -493,10 +493,10 @@ namespace Destrospean.MoreFavorites
                         mCurrentStateMachine.SetPropActor("utensil", mPropHandle);
                     }
                 }
-                mCurrentStateMachine.AddOneShotScriptEventHandler(101, new ObjectHideHelper(Target).Callback);
-                mCurrentStateMachine.AddOneShotScriptEventHandler(105, ParentFoodToContainer);
-                mCurrentStateMachine.AddPersistentScriptEventHandler(501, StartSloppyVFX);
-                mCurrentStateMachine.AddPersistentScriptEventHandler(502, StopSloppyVFX);
+                mCurrentStateMachine.AddOneShotScriptEventHandler(101u, new ObjectHideHelper(Target).Callback);
+                mCurrentStateMachine.AddOneShotScriptEventHandler(105u, ParentFoodToContainer);
+                mCurrentStateMachine.AddPersistentScriptEventHandler(501u, StartSloppyVFX);
+                mCurrentStateMachine.AddPersistentScriptEventHandler(502u, StopSloppyVFX);
                 if (eatingPosture == EatingPosture.living)
                 {
                     Seat.EnsureLivingChairPosture(Actor);
@@ -535,14 +535,14 @@ namespace Destrospean.MoreFavorites
                     hungerPerBiteOrSipField.SetValue(this, kHungerValuePerBiteForMeal);
                     hungerValueThresholdField.SetValue(this, kHungerValueForMeal);
                 }
-                float hungerMultiplier = 1;
+                var hungerMultiplier = 1f;
                 if (Actor.SimDescription.IsMermaid && !cookingProcess.IsMermaidFood)
                 {
                     hungerMultiplier = MathUtils.Clamp((int)GetType().GetMethod("CountFishInFood").Invoke(this, new object[]
                         {
                             chosenIngredients,
                             cookingProcess.Recipe
-                        }) * ((bool)GetType().GetField("kHungerGivenIsPerFish", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null) ? (float)GetType().GetField("kHungerPerFish", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null) / MathUtils.Clamp(Food.FoodUnitsFullServing * kHungerValuePerBiteForMeal, 1, kHungerValueForMeal) : 1), OccultMermaid.kHungerValueMultiplier, 1);
+                        }) * ((bool)GetType().GetField("kHungerGivenIsPerFish", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null) ? (float)GetType().GetField("kHungerPerFish", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null) / MathUtils.Clamp(Food.FoodUnitsFullServing * kHungerValuePerBiteForMeal, 1f, kHungerValueForMeal) : 1f), OccultMermaid.kHungerValueMultiplier, 1f);
                 }
                 if (Actor.SimDescription.IsFrankenstein)
                 {
@@ -580,7 +580,7 @@ namespace Destrospean.MoreFavorites
                     Actor.RemoveExitReason(ExitReason.MoodFailure);
                     if (Actor.OnlyHasExitReason(ExitReason.Finished))
                     {
-                        if (HungerGiven > 0)
+                        if (HungerGiven > 0f)
                         {
                             if (cookingProcess.Recipe.Key == "Ambrosia" || Lazy.Count(chosenIngredients) == 0 && (isFlaming || cookingProcess.Recipe.Key != "BakedAngelFoodCake"))
                             {
@@ -627,7 +627,7 @@ namespace Destrospean.MoreFavorites
                                 mTimeWaitForOtherStarted = SimClock.CurrentTime();
                                 Actor.RemoveExitReason(ExitReason.Finished);
                                 Actor.TryGroupTalk();
-                                DoLoop(ExitReason.Default, WaitForOthersLoopCallback, null, 5);
+                                DoLoop(ExitReason.Default, WaitForOthersLoopCallback, null, 5f);
                                 Actor.UnregisterGroupTalk();
                             }
                         }
@@ -656,7 +656,7 @@ namespace Destrospean.MoreFavorites
                 {
                     Actor.InteractionQueue.PushAsContinuation(CarrySystem.PutDownHeldObject.Singleton, Target, false, new InteractionPriority(InteractionPriorityLevel.UserDirected), true);
                 }
-                if (HungerGiven > 0)
+                if (HungerGiven > 0f)
                 {
                     if (!cookingProcess.IsSpoiled && cookingProcess.Recipe.Key == "Cake Slice")
                     {
@@ -715,7 +715,7 @@ namespace Destrospean.MoreFavorites
                     if (glass != null)
                     {
                         glass.SetPosition(glass.GetSlotPosition(Slot.ContainmentSlot_0));
-                        glass.SetOpacity(0, 0);
+                        glass.SetOpacity(0f, 0f);
                         glass.AddToWorld();
                         glass.FadeIn();
                         VisualEffect.FireOneShotEffect("ep11BarDrinkPoof_main", Target, Slot.FXJoint_0, VisualEffect.TransitionType.SoftTransition);
@@ -738,7 +738,7 @@ namespace Destrospean.MoreFavorites
                 }
                 var materialStateName = definition.GetMaterialStateName();
                 var futureBarGlass = (FutureBar.FutureBarGlass)GlobalFunctions.CreateObjectOutOfWorld("accessoryGlassEP11", ProductVersion.EP11);
-                futureBarGlass.SetOpacity(0, 0);
+                futureBarGlass.SetOpacity(0f, 0f);
                 if (definition.DrinkName == "ServoJuice")
                 {
                     futureBarGlass.SetGeometryState("servojuice");
@@ -759,7 +759,7 @@ namespace Destrospean.MoreFavorites
                 SetParameter("isSeated", isSeated);
                 SetParameter("Glass", futureBarGlass);
                 AnimateSim("OrderDrink");
-                Slots.AttachToSlot(futureBarGlass.ObjectId, Target.ObjectId, 2820733094, true);
+                Slots.AttachToSlot(futureBarGlass.ObjectId, Target.ObjectId, 0xA820F8A6, true);
                 VisualEffect.FireOneShotEffect("ep11BarDrinkPoof_main", Target, Slot.FXJoint_0, VisualEffect.TransitionType.SoftTransition);
                 futureBarGlass.FadeIn();
                 if (definition.ServingType == FutureBar.ServingType.Servo)
@@ -828,7 +828,7 @@ namespace Destrospean.MoreFavorites
             {
                 if (!sim.IsPet)
                 {
-                    ulong id = 0;
+                    var id = 0uL;
                     var isPeripheralStereoSpeaker = false;
                     var stereo = reactionBroadcaster.BroadcastingObject as Stereo;
                     var peripheralStereoSpeaker = reactionBroadcaster.BroadcastingObject as IPeripheralStereoSpeaker;
@@ -983,7 +983,7 @@ namespace Destrospean.MoreFavorites
 
         public static UIImage GetFavoriteFoodSmallIcon(FavoriteFoodType foodType)
         {
-            return UIManager.LoadUIImage(ResourceKey.CreatePNGKey(FavoritesUtils.FavoriteFoodDictionary.TryGetValue(foodType, out var favoriteFood) ? string.IsNullOrEmpty(favoriteFood.SmallIconKey) ? "cas_favorites_food_i_hamburger_s_r2" : favoriteFood.SmallIconKey : "cas_favorites_food_i_" + foodType + "_s_r2", 0));
+            return UIManager.LoadUIImage(ResourceKey.CreatePNGKey(FavoritesUtils.FavoriteFoodDictionary.TryGetValue(foodType, out var favoriteFood) ? string.IsNullOrEmpty(favoriteFood.SmallIconKey) ? "cas_favorites_food_i_hamburger_s_r2" : favoriteFood.SmallIconKey : "cas_favorites_food_i_" + foodType + "_s_r2", 0x00000000));
         }
 
         public static string GetFavoriteMusic(FavoriteMusicType musicType)
@@ -1043,8 +1043,9 @@ namespace Destrospean.MoreFavorites
                 case FavoriteMusicType.Rockabilly:
                 case FavoriteMusicType.Custom:
                     return GetMusicIcon("cas_favorites_music_i_" + musicType + "_s_r2", musicType);
+                default:
+                    return GetMusicIcon("cas_favs_music_i_" + musicType + "_s", musicType);
             }
-            return GetMusicIcon("cas_favs_music_i_" + musicType + "_s", musicType);
         }
 
         public static Array GetInstalledFavoriteFoodList()
@@ -1110,19 +1111,19 @@ namespace Destrospean.MoreFavorites
                 sender.Tick += self.OnFavoritesVisibilityTick;
                 switch (sender.ID)
                 {
-                    case 100663297:
+                    case 100663297u:
                         {
                             Array visibleFavorites = Array.FindAll((FavoriteFoodType[])GetInstalledFavoriteFoodList(), x => !x.IsBlacklisted() && !x.IsHidden());
                             self.PopulateFavoritesGrid(self.mGridFavoriteFood, visibleFavorites, 0, visibleFavorites.Length);
                             break;
                         }
-                    case 100663301:
+                    case 100663301u:
                         {
                             Array visibleFavorites = Array.FindAll((FavoriteMusicType[])GetInstalledFavoriteMusicList(), x => !x.IsBlacklisted() && !x.IsHidden());
                             self.PopulateFavoritesGrid(self.mGridFavoriteMusic, visibleFavorites, 0, visibleFavorites.Length);
                             break;
                         }
-                    case 100663305:
+                    case 100663305u:
                         {
                             Array visibleFavorites = Array.FindAll(CASCharacter.kColors, x => !x.IsBlacklisted() && !x.IsHidden());
                             self.PopulateFavoritesGrid(self.mGridFavoriteColor, visibleFavorites, 0, visibleFavorites.Length);
@@ -1141,13 +1142,13 @@ namespace Destrospean.MoreFavorites
             grid.Clear();
             grid.ForceCellTooltips = true;
             /*
-            uint rowCount = (uint)Math.Ceiling((endIndex - startIndex) / (float)grid.VisibleColumns);
+            var rowCount = (uint)Math.Ceiling((endIndex - startIndex) / (float)grid.VisibleColumns);
             if (rowCount != grid.VisibleRows)
             {
-                int emptyRowCount = (int)(rowCount - grid.VisibleRows);
+                var emptyRowCount = (int)(rowCount - grid.VisibleRows);
                 grid.VisibleRows = rowCount;
-                float toAddToHeight = (float)emptyRowCount * (grid.CellArea.y + grid.CellPadding.Height);
-                Rect area = grid.Area;
+                var toAddToHeight = emptyRowCount * (grid.CellArea.y + grid.CellPadding.Height);
+                var area = grid.Area;
                 area.Height += toAddToHeight;
                 grid.Area = area;
                 area = grid.Parent.Area;
@@ -1158,42 +1159,42 @@ namespace Destrospean.MoreFavorites
             for (var i = startIndex; i < endIndex; i++)
             {
                 var favorite = favoritesList.GetValue(i);
-                var layout = UIManager.LoadLayout(ResourceKey.CreateUILayoutKey("FavoritesGridItem", 0));
+                var layout = UIManager.LoadLayout(ResourceKey.CreateUILayoutKey("FavoritesGridItem", 0x00000000));
                 var window = (Window)layout.GetWindowByExportID(1);
-                var imageDrawable = (ImageDrawable)((Window)window.GetChildByID(32, false)).Drawable;
+                var imageDrawable = (ImageDrawable)((Window)window.GetChildByID(32u, false)).Drawable;
                 var isCurrentFavorite = false;
-                if (favorite is FavoriteFoodType favoriteFoodType)
+                switch (favorite)
                 {
-                    var recipe = Responder.Instance.CASModel.GetRecipe(favoriteFoodType) ?? (FavoritesUtils.FavoriteFoodDictionary.TryGetValue(favoriteFoodType, out var food) ? food.Recipe : null);
-                    if (recipe != null)
-                    {
-                        if (isVegetarian)
+                    case FavoriteFoodType favoriteFoodType:
+                        var recipe = Responder.Instance.CASModel.GetRecipe(favoriteFoodType) ?? (FavoritesUtils.FavoriteFoodDictionary.TryGetValue(favoriteFoodType, out var food) ? food.Recipe : null);
+                        if (recipe != null)
                         {
-                            if (!recipe.IsVegetarian && !recipe.HasVegetarianAlternative)
+                            if (isVegetarian)
                             {
-                                continue;
+                                if (!recipe.IsVegetarian && !recipe.HasVegetarianAlternative)
+                                {
+                                    continue;
+                                }
+                                window.TooltipText = recipe.GenericVegetarianName;
                             }
-                            window.TooltipText = recipe.GenericVegetarianName;
+                            else
+                            {
+                                window.TooltipText = recipe.GenericName;
+                            }
+                            imageDrawable.Image = CASCharacter.GetFavoriteFoodIcon(favoriteFoodType);
+                            isCurrentFavorite = favoriteFoodType == favoriteFood;
                         }
-                        else
-                        {
-                            window.TooltipText = recipe.GenericName;
-                        }
-                        imageDrawable.Image = CASCharacter.GetFavoriteFoodIcon(favoriteFoodType);
-                        isCurrentFavorite = favoriteFoodType == favoriteFood;
-                    }
-                }
-                else if (favorite is FavoriteMusicType favoriteMusicType)
-                {
-                    window.TooltipText = CASCharacter.GetFavoriteMusicName(favoriteMusicType);
-                    imageDrawable.Image = CASCharacter.GetFavoriteMusicIcon(favoriteMusicType);
-                    isCurrentFavorite = favoriteMusicType == favoriteMusic;
-                }
-                else if (favorite is CASCharacter.NameColorPair nameColorPair)
-                {
-                    window.TooltipText = CASCharacter.GetLocalizedColorName(nameColorPair.mName);
-                    imageDrawable.Image = CASCharacter.GetFavoriteColorIcon(nameColorPair.mColor);
-                    isCurrentFavorite = nameColorPair.mColor.ARGB == favoriteColor.ARGB;
+                        break;
+                    case FavoriteMusicType favoriteMusicType:
+                        window.TooltipText = CASCharacter.GetFavoriteMusicName(favoriteMusicType);
+                        imageDrawable.Image = CASCharacter.GetFavoriteMusicIcon(favoriteMusicType);
+                        isCurrentFavorite = favoriteMusicType == favoriteMusic;
+                        break;
+                    case CASCharacter.NameColorPair nameColorPair:
+                        window.TooltipText = CASCharacter.GetLocalizedColorName(nameColorPair.mName);
+                        imageDrawable.Image = CASCharacter.GetFavoriteColorIcon(nameColorPair.mColor);
+                        isCurrentFavorite = nameColorPair.mColor.ARGB == favoriteColor.ARGB;
+                        break;
                 }
                 grid.AddItem(new ItemGridCellItem(window, favorite));
                 if (isCurrentFavorite)
@@ -1231,7 +1232,7 @@ namespace Destrospean.MoreFavorites
                 }
             }
             var favoriteColor = casModel.FavoriteColor;
-            if (!missingFavoritesOnly || favoriteColor.ARGB == 0)
+            if (!missingFavoritesOnly || favoriteColor.ARGB == 0u)
             {
                 Array visibleFavorites = Array.FindAll(CASCharacter.kColors, x => !x.IsBlacklisted() && !x.IsHidden());
                 favoriteColor = ((CASCharacter.NameColorPair)visibleFavorites.GetValue(random.Next(0, visibleFavorites.Length))).mColor;

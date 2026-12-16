@@ -1,6 +1,5 @@
 ﻿using System;
-using System.Reflection;
-using System.Runtime.InteropServices;
+using Destrospean.Utils;
 using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Objects.Appliances;
 using Sims3.Gameplay.Objects.CookingObjects;
@@ -18,41 +17,39 @@ namespace Destrospean.MoreFavorites
 
         static Main()
         {
-            const BindingFlags nonPublicInstance = BindingFlags.NonPublic | BindingFlags.Instance;
-            const BindingFlags nonPublicStatic = BindingFlags.NonPublic | BindingFlags.Static;
-            ReplaceMethod(typeof(CASCharacter).GetMethod("GetFavoriteFood"), typeof(Replacements).GetMethod("GetFavoriteFood"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("GetFavoriteFoodName", nonPublicStatic), typeof(Replacements).GetMethod("GetFavoriteFood"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("GetFavoriteFoodPngName"), typeof(Replacements).GetMethod("GetFavoriteFoodPngName"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("GetFavoriteFoodSmallIcon"), typeof(Replacements).GetMethod("GetFavoriteFoodSmallIcon"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("GetFavoriteMusic"), typeof(Replacements).GetMethod("GetFavoriteMusic"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("GetFavoriteMusicName", nonPublicStatic), typeof(Replacements).GetMethod("GetFavoriteMusic"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("GetFavoriteMusicPngName"), typeof(Replacements).GetMethod("GetFavoriteMusicPngName"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("GetFavoriteMusicSmallIcon"), typeof(Replacements).GetMethod("GetFavoriteMusicSmallIcon"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("GetInstalledFavoriteFoodList"), typeof(Replacements).GetMethod("GetInstalledFavoriteFoodList"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("GetInstalledFavoriteMusicList"), typeof(Replacements).GetMethod("GetInstalledFavoriteMusicList"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("GetMusicIcon", nonPublicStatic), typeof(Replacements).GetMethod("GetMusicIcon"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("OnFavoritesVisibilityChange", nonPublicInstance), typeof(Replacements).GetMethod("OnFavoritesVisibilityChange"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("PopulateFavoritesGrid", nonPublicStatic), typeof(Replacements).GetMethod("PopulateFavoritesGrid"));
-            ReplaceMethod(typeof(CASCharacter).GetMethod("RandomizeAllFavorites"), typeof(Replacements).GetMethod("RandomizeAllFavorites"));
-            ReplaceMethod(typeof(CASLogic).GetMethod("ChangeFavoriteFoodToVegetarian", nonPublicInstance), typeof(Replacements).GetMethod("ChangeFavoriteFoodToVegetarian"));
-            ReplaceMethod(typeof(CASLogic).GetMethod("GetRecipe"), typeof(Replacements).GetMethod("GetRecipe"));
-            ReplaceMethod(typeof(ChangeFavoritesDialog).GetMethod("OnFavoritesVisibilityChange", nonPublicInstance), typeof(Replacements.ChangeFavoritesDialogPatch).GetMethod("OnFavoritesVisibilityChange"));
-            ReplaceMethod(typeof(ChangeFavoritesDialog).GetMethod("PopulateFavoritesGrid", nonPublicInstance), typeof(Replacements.ChangeFavoritesDialogPatch).GetMethod("PopulateFavoritesGrid"));
-            ReplaceMethod(typeof(ChangeFavoritesDialog).GetMethod("RandomizeAllFavorites", nonPublicInstance), typeof(Replacements.ChangeFavoritesDialogPatch).GetMethod("RandomizeAllFavorites"));
-            ReplaceMethod(typeof(EatHeldFood).GetMethod("Run", nonPublicInstance), typeof(Replacements.EatHeldFoodPatch).GetMethod("Run"));
-            ReplaceMethod(typeof(FutureBar).GetMethod("AddDrinkEffects"), typeof(Replacements).GetMethod("AddDrinkEffects"));
-            ReplaceMethod(typeof(FutureBar).GetMethod("CreateDrinkList"), typeof(Replacements).GetMethod("CreateDrinkList"));
-            ReplaceMethod(typeof(FutureBar.OrderDrinks).GetMethod("Run", nonPublicInstance), typeof(Replacements.OrderDrinksPatch).GetMethod("Run"));
-            ReplaceMethod(typeof(SimDescription).GetMethod("RandomizeFavoriteMusic", nonPublicInstance), typeof(Replacements).GetMethod("RandomizeFavoriteMusic"));
-            ReplaceMethod(typeof(SimDescription).GetMethod("RandomizePreferences"), typeof(Replacements).GetMethod("RandomizePreferences"));
-            ReplaceMethod(typeof(Stereo).GetMethod("AddEnjoyingMusicCallback", nonPublicInstance), typeof(Replacements.StereoPatch).GetMethod("AddEnjoyingMusicCallback"));
-            ReplaceMethod(typeof(StereoStationData).GetMethod("GetStationName"), typeof(Replacements).GetMethod("GetStationName"));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.GetFavoriteFood));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.GetFavoriteFoodName), nameof(CASCharacter.GetFavoriteFood));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.GetFavoriteFoodPngName));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.GetFavoriteFoodSmallIcon));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.GetFavoriteMusic));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.GetFavoriteMusicName), nameof(CASCharacter.GetFavoriteMusic));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.GetFavoriteMusicPngName));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.GetFavoriteMusicSmallIcon));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.GetInstalledFavoriteFoodList));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.GetInstalledFavoriteMusicList));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.GetMusicIcon));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.OnFavoritesVisibilityChange));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.PopulateFavoritesGrid));
+            CommonUtils.ReplaceMethod<CASCharacter, Replacements>(nameof(CASCharacter.RandomizeAllFavorites));
+            CommonUtils.ReplaceMethod<CASLogic, Replacements>(nameof(CASLogic.ChangeFavoriteFoodToVegetarian));
+            CommonUtils.ReplaceMethod<CASLogic, Replacements>(nameof(CASLogic.GetRecipe));
+            CommonUtils.ReplaceMethod<ChangeFavoritesDialog, Replacements.ChangeFavoritesDialogPatch>(nameof(ChangeFavoritesDialog.OnFavoritesVisibilityChange));
+            CommonUtils.ReplaceMethod<ChangeFavoritesDialog, Replacements.ChangeFavoritesDialogPatch>(nameof(ChangeFavoritesDialog.PopulateFavoritesGrid));
+            CommonUtils.ReplaceMethod<ChangeFavoritesDialog, Replacements.ChangeFavoritesDialogPatch>(nameof(ChangeFavoritesDialog.RandomizeAllFavorites));
+            CommonUtils.ReplaceMethod<EatHeldFood, Replacements.EatHeldFoodPatch>(nameof(EatHeldFood.Run));
+            CommonUtils.ReplaceMethod<FutureBar, Replacements>(nameof(FutureBar.AddDrinkEffects));
+            CommonUtils.ReplaceMethod<FutureBar, Replacements>(nameof(FutureBar.CreateDrinkList));
+            CommonUtils.ReplaceMethod<FutureBar.OrderDrinks, Replacements.OrderDrinksPatch>(nameof(FutureBar.OrderDrinks.Run));
+            CommonUtils.ReplaceMethod<SimDescription, Replacements>(nameof(SimDescription.RandomizeFavoriteMusic));
+            CommonUtils.ReplaceMethod<SimDescription, Replacements>(nameof(SimDescription.RandomizePreferences));
+            CommonUtils.ReplaceMethod<Stereo, Replacements.StereoPatch>(nameof(Stereo.AddEnjoyingMusicCallback));
+            CommonUtils.ReplaceMethod<StereoStationData, Replacements>(nameof(StereoStationData.GetStationName));
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
                 switch (assembly.GetName().Name)
                 {
                     case "icarusallsorts.EatHeldFoodOverride":
-                        ReplaceMethod(assembly.GetType("Sims3.Gameplay.Objects.CookingObjects.icarusallsorts.EatHeldFoodOverride").GetMethod("Run"), typeof(Replacements.EatHeldFoodPatch).GetMethod("RunIcarusAllSortsOverride"));
+                        CommonUtils.ReplaceMethod(assembly.GetType("Sims3.Gameplay.Objects.CookingObjects.icarusallsorts.EatHeldFoodOverride").GetMethod("Run"), typeof(Replacements.EatHeldFoodPatch).GetMethod(nameof(Replacements.EatHeldFoodPatch.Run_IcarusAllSortsOverride)));
                         break;
                     case "NRaasMasterControllerCheats":
                         NRaasMasterControllerIntegration.Init();
@@ -60,15 +57,6 @@ namespace Destrospean.MoreFavorites
                 }
             }
             LoadSaveManager.ObjectGroupsPreLoad += FavoritesUtils.InitFavorites;
-        }
-
-        /// <summary>This method was borrowed from Lazy Duchess' Mono Patcher</summary>
-        public static void ReplaceMethod(MethodInfo oldMethod, MethodInfo newMethod)
-        {
-            var replacementByteArray = new byte[40];
-            Marshal.Copy(newMethod.MethodHandle.Value, replacementByteArray, 0, 40);
-            Marshal.Copy(replacementByteArray, 0, oldMethod.MethodHandle.Value, 24);
-            Marshal.Copy(replacementByteArray, 28, new IntPtr(oldMethod.MethodHandle.Value.ToInt32() + 28), 12);
         }
     }
 }
