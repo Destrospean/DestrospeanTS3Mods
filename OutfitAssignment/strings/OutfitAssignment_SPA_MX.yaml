@@ -44,24 +44,24 @@
                     ":Swimwear": "Traje de baño"
                 ":Title": "Seleccionar categoría de ropa"
             "/DemographicDialog":
-                ":Title": "Select Demographic"
+                ":Title": "Seleccionar grupo demográfico"
                 "/Titles":
-                    ":Age": "Select Age"
-                    ":Gender": "Select Gender"
+                    ":Age": "Seleccionar edad"
+                    ":Gender": "Seleccionar género"
                 "/Headers":
                     "/CASAgeGenderFlag":
-                        ":Text": "Demographic"
-                        ":Tooltip": "The name of the demographic"
+                        ":Text": "Grupo demográfico"
+                        ":Tooltip": "Nombre del grupo demográfico"
                 "/Options":
                     "/CASAgeGenderFlag":
-                        ":Baby": "Baby"
-                        ":Toddler": "Toddler"
-                        ":Child": "Child"
-                        ":Teen": "Teen"
-                        ":Adult": "Young Adult/Adult"
-                        ":Elder": "Elder"
-                        ":Male": "Male"
-                        ":Female": "Female"
+                        ":Baby": "Bebé"
+                        ":Toddler": "Infante"
+                        ":Child": "Niño"
+                        ":Teen": "Adolescente"
+                        ":Adult": "Joven adulto/Adulto"
+                        ":Elder": "Anciano"
+                        ":Male": "Masculino"
+                        ":Female": "Femenino"
             "/PartOverrideListDialog":
                 "/Headers":
                     "/Enabled":
