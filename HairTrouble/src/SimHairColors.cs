@@ -278,26 +278,7 @@ namespace Destrospean.HairTrouble
 
         public static bool HasRootsShowing(this SimDescription simDescription, bool? value = null)
         {
-            if (simDescription == null)
-            {
-                return false;
-            }
-            if (value == null)
-            {
-                if (!simDescription.HasOriginalHairColors() && RootsShowing.TryGetValue(simDescription.SimDescriptionId, out var rootsShowing))
-                {
-                    return rootsShowing;
-                }
-                simDescription.ActiveHairColors[ChannelIndexRoot] = simDescription.GetOriginalHairColors().AsColors[ChannelIndexRoot]; 
-                simDescription.ApplyOverallHairColorsToAllOutfits(simDescription.ActiveBodyHairColor, simDescription.ActiveEyebrowColor, simDescription.ActiveFacialHairColors, simDescription.ActiveHairColors);
-                return RootsShowing[simDescription.SimDescriptionId] = false;
-            }
-            if (value.Value)
-            {
-                simDescription.ActiveHairColors[ChannelIndexRoot] = simDescription.GetOriginalHairColors().AsColors[ChannelIndexRoot]; 
-                simDescription.ApplyOverallHairColorsToAllOutfits(simDescription.ActiveBodyHairColor, simDescription.ActiveEyebrowColor, simDescription.ActiveFacialHairColors, simDescription.ActiveHairColors);
-            }
-            return RootsShowing[simDescription.SimDescriptionId] = value.Value;
+            return simDescription != null && (value == null ? RootsShowing.TryGetValue(simDescription.SimDescriptionId, out var rootsShowing) && !simDescription.HasOriginalHairColors() && simDescription.ActiveHairColors[ChannelIndexRoot] == simDescription.GetOriginalHairColors().AsColors[ChannelIndexRoot] ? rootsShowing : RootsShowing[simDescription.SimDescriptionId] = false : RootsShowing[simDescription.SimDescriptionId] = value.Value);
         }
 
         public static void InitOriginalOverallHairColors(this SimDescription simDescription)

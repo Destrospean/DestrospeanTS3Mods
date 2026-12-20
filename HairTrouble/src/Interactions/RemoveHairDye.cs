@@ -62,6 +62,7 @@ namespace Sims3.Gameplay.Destrospean.HairTrouble.Interactions
                 return false;
             }
             Actor.SimDescription.ApplyOverallHairColorsToAllOutfits(Actor.SimDescription.GetOriginalBodyHairColor(), Actor.SimDescription.GetOriginalEyebrowColor(), Actor.SimDescription.GetOriginalFacialHairColors(), Actor.SimDescription.GetOriginalHairColors(), true);
+            Actor.SimDescription.HasRootsShowing(false);
             StandardExit();
             return true;
         }

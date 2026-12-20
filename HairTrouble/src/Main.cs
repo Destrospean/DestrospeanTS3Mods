@@ -217,6 +217,7 @@ namespace Destrospean.HairTrouble
         
         public static void FixUpOutfitHairData(SimDescription simDescription)
         {
+            simDescription.HasRootsShowing();
             if (!SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState.TryGetValue(simDescription.SimDescriptionId, out var outfitHairDataList))
             {
                 outfitHairDataList = SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState[simDescription.SimDescriptionId] = new List<SimHairGrowth.OutfitHairData>();

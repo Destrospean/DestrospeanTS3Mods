@@ -89,6 +89,8 @@ namespace Destrospean.HairTrouble
                 if (simDescription != null)
                 {
                     text += "\nSim Full Name: " + simDescription;
+                    text += "\nHas Dyed Hair: " + !simDescription.HasOriginalHairColors();
+                    text += "\nRoots Showing: " + simDescription.HasRootsShowing();
                 }
                 if (SpecialOutfitKey == 0u)
                 {
@@ -175,14 +177,14 @@ namespace Destrospean.HairTrouble
             simBuilder.PrepareForOutfit(simDescription.GetOutfit(outfitCategory, outfitIndex));
             simBuilder.RemoveParts(BodyTypes.Hair);
             simBuilder.AddPart(specificHairstyle.Value);
-            OutfitUtils.InjectBodyHairColor(simBuilder, simDescription.BodyHairColor.ActiveColor);
-            OutfitUtils.InjectEyeBrowHairColor(simBuilder, simDescription.EyebrowColor.ActiveColor);
-            OutfitUtils.InjectHairColor(simBuilder, Array.ConvertAll(simDescription.FacialHairColors, x => x.ActiveColor), BodyTypes.Beard);
-            OutfitUtils.InjectHairColor(simBuilder, Array.ConvertAll(simDescription.HairColors, x => x.ActiveColor), BodyTypes.Hair);
-            if (outfitHairDataList[index].PreferredHatPresetsByGrowthState.TryGetValue(hairGrowthState, out var preset) && CASUtils.ApplyPresetToPart(simBuilder, specificHairstyle.Value, preset))
+            if (usePreferredHairstyle && outfitHairDataList[index].PreferredHairstylesByGrowthState.TryGetValue(hairGrowthState, out var part) && specificHairstyle.Value.Key == part.Key && outfitHairDataList[index].PreferredHatPresetsByGrowthState.TryGetValue(hairGrowthState, out var preset) && CASUtils.ApplyPresetToPart(simBuilder, specificHairstyle.Value, preset))
             {
                 simBuilder.SetPartPreset(specificHairstyle.Value.Key, null, preset);
             }
+            OutfitUtils.InjectBodyHairColor(simBuilder, simDescription.BodyHairColor.ActiveColor);
+            OutfitUtils.InjectEyeBrowHairColor(simBuilder, simDescription.EyebrowColor.ActiveColor);
+            OutfitUtils.InjectHairColor(simBuilder, simDescription.ActiveFacialHairColors, BodyTypes.Beard);
+            OutfitUtils.InjectHairColor(simBuilder, simDescription.ActiveHairColors, BodyTypes.Hair);
             var newOutfit = new SimOutfit(simBuilder.CacheOutfit($"ApplyHairGrowthState_{simDescription.SimDescriptionId}_{outfitCategory}_{outfitIndex}"));
             outfitHairDataList[index].OutfitKey = newOutfit.Key;
             return newOutfit;
@@ -274,11 +276,22 @@ namespace Destrospean.HairTrouble
 
         public static void OnHairGrowthStateChanged(this SimDescription simDescription, HairGrowthStates hairGrowthState, HairGrowthStateChangeFlags flags, bool spin = false, CASPart? specificHairstyle = null, bool usePreferredHairstyle = false)
         {
-            simDescription.ApplyHairGrowthStateToAllOutfits(hairGrowthState, spin, specificHairstyle, usePreferredHairstyle);
-            if ((flags & HairGrowthStateChangeFlags.NaturalGrowth) != HairGrowthStateChangeFlags.Default && !simDescription.HasOriginalHairColors())
+            if ((flags & HairGrowthStateChangeFlags.Haircut) == HairGrowthStateChangeFlags.Haircut && simDescription.HasRootsShowing() && hairGrowthState < Enums.HairTrouble.HairGrowthStates.Short)
             {
+                simDescription.ActiveBodyHairColor = simDescription.GetOriginalBodyHairColor().AsColor;
+                simDescription.ActiveEyebrowColor = simDescription.GetOriginalEyebrowColor().AsColor;
+                simDescription.ActiveFacialHairColors = simDescription.GetOriginalFacialHairColors().AsColors;
+                simDescription.ActiveHairColors = simDescription.GetOriginalHairColors().AsColors;
+                simDescription.HasRootsShowing(false);
+            }
+            if ((flags & HairGrowthStateChangeFlags.NaturalGrowth) == HairGrowthStateChangeFlags.NaturalGrowth && !simDescription.HasRootsShowing() && !simDescription.HasOriginalHairColors())
+            {
+                var activeHairColors = simDescription.ActiveHairColors;
+                activeHairColors[SimHairColors.ChannelIndexRoot] = simDescription.GetOriginalHairColors().AsColors[SimHairColors.ChannelIndexRoot];
+                simDescription.ActiveHairColors = activeHairColors;
                 simDescription.HasRootsShowing(true);
             }
+            simDescription.ApplyHairGrowthStateToAllOutfits(hairGrowthState, spin, specificHairstyle, usePreferredHairstyle);
             TimesOfLastHairGrowth[simDescription.SimDescriptionId] = SimClock.CurrentTicks;
         }
 
@@ -302,7 +315,7 @@ namespace Destrospean.HairTrouble
             var partIndex = Array.FindIndex(outfit.Parts, x => x.BodyType == BodyTypes.Hair);
             if (partIndex == -1)
             {
-                hairGrowthState = 0;
+                hairGrowthState = Enums.HairTrouble.HairGrowthStates.Unknown;
                 hairstyle = null;
                 return false;
             }

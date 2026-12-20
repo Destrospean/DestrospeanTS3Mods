@@ -283,7 +283,7 @@ namespace Destrospean
                     }
                     previousDateAndTime = SimClock.CurrentTime();
                 }
-                Simulator.Sleep(0);
+                Simulator.Sleep(0u);
             }
             sim.SynchronizationSleeping = false;
             var exitReason = exitReasonInterrupt;
