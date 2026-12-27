@@ -915,11 +915,11 @@ namespace Destrospean.MoreFavorites
             {
                 actor.BuffManager.AddElement(BuffNames.OilyTaste, Origin.FromFutureBar);
             }
-            else if (Array.Exists(FutureBar.kFavesAndOpposites, x => x.mFaveDrink == FutureBar.GetFavouriteDrinkName(actor, target).mDrinkName && (drinkName == x.mOppositeDrink || FavoritesUtils.FavoriteColorParentDictionary[drinkName] == x.mOppositeDrink)) || Array.Exists(FutureBar.kFavesAndOpposites, x => x.mOppositeDrink == FutureBar.GetFavouriteDrinkName(actor, target).mDrinkName && (drinkName == x.mFaveDrink || FavoritesUtils.FavoriteColorParentDictionary[drinkName] == x.mFaveDrink)))
+            else if (Array.Exists(FutureBar.kFavesAndOpposites, x => x.mFaveDrink == FutureBar.GetFavouriteDrinkName(actor, target).mDrinkName && (drinkName == x.mOppositeDrink || FavoritesUtils.FavoriteColorParentDictionary.TryGetValue(drinkName, out var parentDrink) && parentDrink == x.mOppositeDrink)) || Array.Exists(FutureBar.kFavesAndOpposites, x => x.mOppositeDrink == FutureBar.GetFavouriteDrinkName(actor, target).mDrinkName && (drinkName == x.mFaveDrink || FavoritesUtils.FavoriteColorParentDictionary.TryGetValue(drinkName, out var parentDrink) && parentDrink == x.mFaveDrink)))
             {
                 actor.BuffManager.AddElement(BuffNames.ItIsRevolting, Origin.FromFutureBar);
             }
-            else if (FutureBar.GetFavouriteDrinkName(actor, target).mDrinkName == drinkName || FutureBar.GetFavouriteDrinkName(actor, target).mDrinkName == FavoritesUtils.FavoriteColorParentDictionary[drinkName])
+            else if (FutureBar.GetFavouriteDrinkName(actor, target).mDrinkName == drinkName || FavoritesUtils.FavoriteColorParentDictionary.TryGetValue(drinkName, out var parentDrink) && parentDrink == FutureBar.GetFavouriteDrinkName(actor, target).mDrinkName)
             {
                 actor.BuffManager.AddElement(BuffNames.FavouriteDrink, Origin.FromFutureBar);
             }
