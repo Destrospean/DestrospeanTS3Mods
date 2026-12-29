@@ -9,7 +9,10 @@ namespace Sims3.Gameplay.Destrospean.HairTrouble
         public static bool kEnableHairGrowthForInactiveSims = true;
         
         [Tunable]
-        public static bool kEnforceHairClassificationsInCAS = true;
+        public static bool kEnableHairGrowthSystem = true;
+        
+        [Tunable]
+        public static bool kEnforceHairClassifications = true;
         
         [Tunable]
         public static bool kExportHairClassificationCollectionsAsXMLs;
@@ -22,5 +25,8 @@ namespace Sims3.Gameplay.Destrospean.HairTrouble
         
         [Tunable]
         public static bool kShowCheatInteractions;
+        
+        [Tunable]
+        public static bool kShowHaircutInteractions = true;
     }
 }

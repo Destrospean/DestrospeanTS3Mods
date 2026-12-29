@@ -207,7 +207,7 @@ namespace Destrospean.HairTrouble
             }
             SimHairGrowth.HairGrowthAlarms[simDescription.SimDescriptionId] = AlarmManager.Global.AddAlarmRepeating(1f, TimeUnit.Minutes, () =>
                 {
-                    if ((Settings.kEnableHairGrowthForInactiveSims && simDescription.Household != Household.ActiveHousehold && (!SimHairGrowth.PreferredHairGrowthStates.TryGetValue(simDescription.SimDescriptionId, out var preferredHairGrowthState) || preferredHairGrowthState > simDescription.GetHairGrowthState()) || simDescription.Household == Household.ActiveHousehold) && SimClock.CurrentTicks - (SimHairGrowth.TimesOfLastHairGrowth.TryGetValue(simDescription.SimDescriptionId, out var timeOfLastHairGrowth) ? timeOfLastHairGrowth : SimHairGrowth.TimesOfLastHairGrowth[simDescription.SimDescriptionId] = SimClock.CurrentTicks) >= SimClock.ConvertToTicks(Settings.kHairGrowthInterval, Settings.kHairGrowthIntervalUnit))
+                    if (Settings.kEnableHairGrowthSystem && (Settings.kEnableHairGrowthForInactiveSims && simDescription.Household != Household.ActiveHousehold && (!SimHairGrowth.PreferredHairGrowthStates.TryGetValue(simDescription.SimDescriptionId, out var preferredHairGrowthState) || preferredHairGrowthState > simDescription.GetHairGrowthState()) || simDescription.Household == Household.ActiveHousehold) && SimClock.CurrentTicks - (SimHairGrowth.TimesOfLastHairGrowth.TryGetValue(simDescription.SimDescriptionId, out var timeOfLastHairGrowth) ? timeOfLastHairGrowth : SimHairGrowth.TimesOfLastHairGrowth[simDescription.SimDescriptionId] = SimClock.CurrentTicks) >= SimClock.ConvertToTicks(Settings.kHairGrowthInterval, Settings.kHairGrowthIntervalUnit))
                     {
                         SimHairGrowth.TimesOfLastHairGrowth[simDescription.SimDescriptionId] = SimClock.CurrentTicks;
                         ActionScriptTask.Start(() => simDescription.IncrementHairGrowthState());
@@ -311,7 +311,7 @@ namespace Destrospean.HairTrouble
                 return;
             }
             var hairGrowthStates = HairGrowthStates.Unknown;
-            if ((Settings.kEnableHairGrowthForInactiveSims || simDescription.Household == Household.ActiveHousehold) && Array.Exists((simDescription.CreatedSim?.CurrentOutfit ?? simDescription.GetOutfit(OutfitCategories.Everyday, 0)).Parts, x => x.BodyType == BodyTypes.Hair && x.TryGetHairGrowthState(out hairGrowthStates) && (hairGrowthStates & simDescription.GetHairGrowthState()) == HairGrowthStates.Unknown))
+            if (Settings.kEnforceHairClassifications && (Settings.kEnableHairGrowthForInactiveSims || simDescription.Household == Household.ActiveHousehold) && Array.Exists((simDescription.CreatedSim?.CurrentOutfit ?? simDescription.GetOutfit(OutfitCategories.Everyday, 0)).Parts, x => x.BodyType == BodyTypes.Hair && x.TryGetHairGrowthState(out hairGrowthStates) && (hairGrowthStates & simDescription.GetHairGrowthState()) == HairGrowthStates.Unknown))
             {
                 simDescription.SetHairGrowthState(simDescription.Household != Household.ActiveHousehold && SimHairGrowth.PreferredHairGrowthStates.TryGetValue(simDescription.SimDescriptionId, out var preferredHairGrowthState) && preferredHairGrowthState < hairGrowthStates && (preferredHairGrowthState & hairGrowthStates) == HairGrowthStates.Unknown ? preferredHairGrowthState : hairGrowthStates.GetLongestHairGrowthState(), usePreferredHairstyle: true);
                 return;

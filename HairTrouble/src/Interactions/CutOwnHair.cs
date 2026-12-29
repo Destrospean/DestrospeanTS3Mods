@@ -64,7 +64,7 @@ namespace Sims3.Gameplay.Destrospean.HairTrouble.Interactions
             
             public override bool Test(Sim actor, IMirror target, bool isAutonomous, ref GreyedOutTooltipCallback greyedOutTooltipCallback)
             {
-                if (actor.SimDescription == null || actor.CurrentOutfitCategory == OutfitCategories.Singed || actor.SimDescription.Age == CASAgeGenderFlags.Baby || actor.OccultManager.DisallowClothesChange())
+                if (!Settings.kShowHaircutInteractions || actor.SimDescription == null || actor.CurrentOutfitCategory == OutfitCategories.Singed || actor.SimDescription.Age == CASAgeGenderFlags.Baby || actor.OccultManager.DisallowClothesChange())
                 {
                     return false;
                 }

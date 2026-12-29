@@ -282,7 +282,7 @@ namespace Destrospean.HairTrouble
             var simHairGrowthState = ((CASLogic)casModel).mSimDescEditExisting.GetHairGrowthState();
             foreach (CASPart casPart in casHair.mPartsList)
             {
-                if (Settings.kEnforceHairClassificationsInCAS && !casModel.CurrentlyEditingTransformedWerewolf() && !casModel.IsEditingUniform && !casModel.IsEditingMannequin && !string.IsNullOrEmpty(casModel.CurrentSimDescription.FirstName) && simHairGrowthState > HairGrowthStates.Unknown && !(casPart.TryGetHairGrowthState(out var partHairGrowthState) && (simHairGrowthState & partHairGrowthState) != HairGrowthStates.Unknown))
+                if (Settings.kEnforceHairClassifications && !casModel.CurrentlyEditingTransformedWerewolf() && !casModel.IsEditingUniform && !casModel.IsEditingMannequin && !string.IsNullOrEmpty(casModel.CurrentSimDescription.FirstName) && simHairGrowthState > HairGrowthStates.Unknown && !(casPart.TryGetHairGrowthState(out var partHairGrowthState) && (simHairGrowthState & partHairGrowthState) != HairGrowthStates.Unknown))
                 {
                     continue;
                 }
@@ -442,7 +442,7 @@ namespace Destrospean.HairTrouble
             var simHairGrowthState = ((CASLogic)casModel).mSimDescEditExisting.GetHairGrowthState();
             foreach (CASPart casPart in self.mPartsList)
             {
-                if (Settings.kEnforceHairClassificationsInCAS && !casModel.CurrentlyEditingTransformedWerewolf() && !casModel.IsEditingUniform && !casModel.IsEditingMannequin && !string.IsNullOrEmpty(casModel.CurrentSimDescription.FirstName) && simHairGrowthState > HairGrowthStates.Unknown && !(casPart.TryGetHairGrowthState(out var partHairGrowthState) && (simHairGrowthState & partHairGrowthState) != HairGrowthStates.Unknown))
+                if (Settings.kEnforceHairClassifications && !casModel.CurrentlyEditingTransformedWerewolf() && !casModel.IsEditingUniform && !casModel.IsEditingMannequin && !string.IsNullOrEmpty(casModel.CurrentSimDescription.FirstName) && simHairGrowthState > HairGrowthStates.Unknown && !(casPart.TryGetHairGrowthState(out var partHairGrowthState) && (simHairGrowthState & partHairGrowthState) != HairGrowthStates.Unknown))
                 {
                     continue;
                 }
