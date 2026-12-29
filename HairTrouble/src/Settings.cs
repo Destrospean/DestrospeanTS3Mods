@@ -6,10 +6,10 @@ namespace Sims3.Gameplay.Destrospean.HairTrouble
     public class Settings
     {
         [Tunable]
-        public static bool kEnableHairGrowthForInactiveSims = true;
+        public static bool kEnableHairGrowth = true;
         
         [Tunable]
-        public static bool kEnableHairGrowthSystem = true;
+        public static bool kEnableHairGrowthForInactiveSims = true;
         
         [Tunable]
         public static bool kEnforceHairClassifications = true;
