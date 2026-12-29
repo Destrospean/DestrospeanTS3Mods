@@ -112,7 +112,7 @@ namespace Destrospean.AutoHorseMount
 							{
 								sim.InteractionQueue.PushAsContinuation(Sim.Mount.Singleton.CreateInstance(horseSimDescriptions[RandomUtil.GetInt(horseSimDescriptions.Count - 1)].CreatedSim, sim, new InteractionPriority(InteractionPriorityLevel.Zero), false, true), true);
 								sim.InteractionQueue.PushAsContinuation(sim.CurrentInteraction, sim.CurrentInteraction.MustRun);
-								sim.InteractionQueue.ImmediatelyStopInteraction(sim.CurrentInteraction.Id);
+								return null;
 							}
 							return new GetInVehicleRouteAction(Owner as Sim, processedPath);
 						case PathType.BoatPath:
