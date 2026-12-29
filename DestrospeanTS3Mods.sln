@@ -79,6 +79,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InteractionInstanceAddition
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OutfitAssignment", "OutfitAssignment\src\OutfitAssignment.csproj", "{271B09BE-EC1A-44ED-A607-7FE99891884B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoHorseMount", "AutoHorseMount\src\AutoHorseMount.csproj", "{2E2385B2-3041-42BF-B8B0-0DA7C30D086F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -237,6 +239,10 @@ Global
 		{271B09BE-EC1A-44ED-A607-7FE99891884B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{271B09BE-EC1A-44ED-A607-7FE99891884B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{271B09BE-EC1A-44ED-A607-7FE99891884B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2E2385B2-3041-42BF-B8B0-0DA7C30D086F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E2385B2-3041-42BF-B8B0-0DA7C30D086F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E2385B2-3041-42BF-B8B0-0DA7C30D086F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2E2385B2-3041-42BF-B8B0-0DA7C30D086F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{51023BD2-9139-438D-B794-95E5EC023537} = {6F41BE76-1714-4921-9C18-293860CC8B63}

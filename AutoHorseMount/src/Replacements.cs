@@ -1,0 +1,183 @@
+using System.Collections.Generic;
+using Sims3.Gameplay.Abstracts;
+using Sims3.Gameplay.Actors;
+using Sims3.Gameplay.Core;
+using Sims3.Gameplay.Interactions;
+using Sims3.Gameplay.Interfaces;
+using Sims3.Gameplay.ObjectComponents;
+using Sims3.Gameplay.Objects;
+using Sims3.Gameplay.Objects.Vehicles;
+using Sims3.Gameplay.Pools;
+using Sims3.Gameplay.Routing;
+using Sims3.Gameplay.Socializing;
+using Sims3.SimIFace;
+using Sims3.SimIFace.CAS;
+
+namespace Destrospean.AutoHorseMount
+{
+    public class Replacements
+    {
+        public abstract class RoutingComponentPatch : RoutingComponent
+        {
+            public new RouteAction GetRouteActionForSubPath(Route r, uint subPathIndex, Route processedPath)
+			{
+				if (subPathIndex >= processedPath.GetNumPaths())
+				{
+					return null;
+				}
+				var pathData = processedPath.GetPathData(subPathIndex);
+				if (Owner is Sim sim)
+				{
+					var slaveObjects = new List<GameObject>();
+					var slavesRoute = false;
+					var isSlaveRoute = IsSlaveRoute(sim, ref slaveObjects, ref slavesRoute, processedPath);
+					sim.SimRoutingComponent.UpdateWalkStyle();
+					var simWalkStyleRules = new SimWalkStyleRules(sim);
+					var adjustedWalkStyleForRoute = simWalkStyleRules.GetAdjustedWalkStyleForRoute(processedPath);
+					var canUseStroller = pathData.PathType == PathType.kStrollerPath && SimWalkStyleRules.CanUseStrollerForRequestedWalkStyle(sim.SimRoutingComponent.SimWalkStyle);
+					if (canUseStroller)
+					{
+						canUseStroller = SimWalkStyleRules.IsWalking(adjustedWalkStyleForRoute);
+					}
+					if (!canUseStroller && sim.SimRoutingComponent.UsingStroller)
+					{
+						return new GetOutOfStrollerRouteAction(sim, processedPath);
+					}
+					if (sim.Posture is Ocean.PondAndOceanRoutingPosture pondAndOceanRoutingPosture)
+					{
+						switch (pondAndOceanRoutingPosture.WalkStyleToUse)
+						{
+							case Sim.WalkStyle.Wade:
+								if (pathData.PathType != PathType.WadePath && pathData.PathType != PathType.OceanPath && pathData.PathType != PathType.PortalPath)
+								{
+									return new Ocean.GoFromPondOrOceanWalkToStandingRouteAction(sim);
+								}
+								break;
+							case Sim.WalkStyle.Run:
+							case Sim.WalkStyle.IceSkate:
+							case Sim.WalkStyle.IceSkateSlow:
+							case Sim.WalkStyle.IceSkateSlowPostStumble:
+							case Sim.WalkStyle.IceSkateSlowPostStumble2:
+							case Sim.WalkStyle.CautiousWalkPond:
+								if (pathData.PathType != PathType.FrozenPondPath)
+								{
+									return new Ocean.GoFromPondOrOceanWalkToStandingRouteAction(sim);
+								}
+								break;
+						}
+					}
+					if (Umbrella.ShouldPutAwayUmbrella(sim, pathData.PathType, adjustedWalkStyleForRoute))
+					{
+						return new Umbrella.PutAwayUmbrellaRouteAction(sim, processedPath);
+					}
+					switch (pathData.PathType)
+					{
+						case PathType.SimPath:
+						case PathType.HorseLanePath:
+						case PathType.VehiclePath when sim.IsInRidingPosture:
+							if (processedPath.GetDistanceRemaining() > 1.5f && Umbrella.ShouldStartUsingUmbrella(sim, adjustedWalkStyleForRoute))
+							{
+								return new Umbrella.PullOutUmbrellaRouteAction(sim, processedPath);
+							}
+							if (mPreviousRouteAction is Ocean.FollowOceanPathAction)
+							{
+								return new Ocean.GoFromPondOrOceanWalkToStandingRouteAction(sim);
+							}
+							return !isSlaveRoute ? new FollowSubPathRouteAction(Owner, processedPath) : new FollowSubPathRouteAction(Owner, processedPath, slaveObjects, slavesRoute);
+						case PathType.OceanPath:
+							return new Ocean.FollowOceanPathAction(sim, processedPath);
+						case PathType.WadePath:
+							return new Ocean.StartWadingRouteAction(sim, processedPath);
+						case PathType.FrozenPondPath:
+							return new PondManager.StartRoutingOnPondRouteAction(sim, processedPath);
+						case PathType.kStrollerPath:
+							if (canUseStroller && sim.CarryingChildPosture != null)
+							{
+								if (sim.CarryingChildPosture.Stroller != null)
+								{
+									return new FollowSubPathRouteAction(sim, processedPath, slaveObjects, slavesRoute);
+								}
+								var stroller = Stroller.GetStroller(sim, LotManager.GetLotAtPoint(r.GetCurrentStartPoint()));
+								if (stroller != null)
+								{
+									processedPath.AddObjectToIgnoreForRoute(stroller.ObjectId);
+									return new GetInStrollerRouteAction(Owner as Sim, processedPath);
+								}
+							}
+							return new FollowSubPathRouteAction(Owner, processedPath);
+						case PathType.VehiclePath:
+							// Maybe add code for horse riding here.
+							var horseSimDescriptions = sim.Household.AllSimDescriptions.FindAll(x => x.IsHorse && x.CreatedSim != null && !x.CreatedSim.IsInBeingRiddenPosture && !((x.CreatedSim.InteractionQueue.RunningInteraction as SocialInteractionB)?.LinkedInteractionInstance is Sim.Mount));
+							if (horseSimDescriptions.Count > 0 && sim.IsHuman)
+							{
+								sim.InteractionQueue.PushAsContinuation(Sim.Mount.Singleton.CreateInstance(horseSimDescriptions[RandomUtil.GetInt(horseSimDescriptions.Count - 1)].CreatedSim, sim, new InteractionPriority(InteractionPriorityLevel.Zero), false, true), true);
+								sim.InteractionQueue.PushAsContinuation(sim.CurrentInteraction, sim.CurrentInteraction.MustRun);
+								sim.InteractionQueue.ImmediatelyStopInteraction(sim.CurrentInteraction.Id);
+							}
+							return new GetInVehicleRouteAction(Owner as Sim, processedPath);
+						case PathType.BoatPath:
+							if (sim.Posture is SittingInBoat sittingInBoat && sittingInBoat.Container is IBoat boat)
+							{
+								return boat.IsSlaveRoute(ref slaveObjects, ref slavesRoute, processedPath) ? new BoatFollowSubPathRouteAction(boat as GameObject, processedPath, slaveObjects, slavesRoute) : new BoatFollowSubPathRouteAction(boat as GameObject, processedPath);
+							}
+							return new GetInBoatRouteAction(Owner as Sim, processedPath);
+						case PathType.kUFOPath:
+							return new GetInUFORouteAction(Owner as Sim, processedPath);
+						case PathType.PortalPath:
+						{
+							var gameObject = GameObject.GetObject(pathData.ObjectId);
+							if (gameObject?.PortalComponent == null)
+							{
+								break;
+							}
+							if (gameObject.PortalComponent.GetPortalObjectType() == PortalObjectType.RouteThroughPortalObject)
+							{
+								return isSlaveRoute ? new PortalRouteThroughAction(Owner as Sim, processedPath, gameObject, pathData.PortalStartPos, slaveObjects, slavesRoute) : new PortalRouteThroughAction(Owner as Sim, processedPath, gameObject, pathData.PortalStartPos);
+							}
+							return new PortalAnimateThroughAction(Owner as Sim, processedPath, gameObject, pathData.PortalStartPos);
+						}
+						case PathType.PortalTraversalPath:
+						{
+							var preferredLaneSelected = mPreviousRouteAction is PortalRouteThroughAction portalRouteThroughAction && portalRouteThroughAction.PreferredLaneSelected;
+							var gameObject = GameObject.GetObject(pathData.ObjectId);
+							if (gameObject?.PortalComponent != null)
+							{
+								return isSlaveRoute ? new PortalTraversalAction(Owner as Sim, processedPath, gameObject, pathData.PortalStartPos, preferredLaneSelected, slaveObjects, slavesRoute) : new PortalTraversalAction(Owner as Sim, processedPath, gameObject, pathData.PortalStartPos, preferredLaneSelected);
+							}
+							break;
+						}
+						case PathType.ElevatedTrainPath:
+							return new GetInHoverTrainRouteAction(Owner as Sim, processedPath, pathData.ObjectId);
+					}
+				}
+				else
+				{
+					switch (Owner)
+					{
+						case IBoat boat:
+							var slaveRiders = new List<GameObject>();
+							var slavesRoute = false;
+							return boat.IsSlaveRoute(ref slaveRiders, ref slavesRoute, processedPath) ? new BoatFollowSubPathRouteAction(Owner, processedPath, slaveRiders, slavesRoute) : new BoatFollowSubPathRouteAction(Owner, processedPath);
+						case Vehicle _:
+							switch (pathData.PathType)
+							{
+								case PathType.SimPath:
+								case PathType.VehiclePath:
+									return new VehicleFollowSubPathRouteAction(Owner, processedPath);
+								case PathType.BoatPath:
+									return new BoatFollowSubPathRouteAction(Owner, processedPath);
+								case PathType.PortalPath:
+								case PathType.HorseLanePath:
+									return new VehicleFollowSubPathRouteAction(Owner, processedPath);
+							}
+							break;
+						case ILargeBird _:
+						case MarineLifeBase _:
+							return new FollowSubPathRouteAction(Owner, processedPath);
+					}
+				}
+				return null;
+			}
+        }
+    }
+}

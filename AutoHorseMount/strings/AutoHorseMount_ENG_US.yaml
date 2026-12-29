@@ -1,0 +1,426 @@
+"Destrospean":
+    "/UI":
+        "/Dialogs":
+            "/NamespaceListDialog":
+                ":Title": "Select Namespace"
+                "/Titles":
+                    ":InteractionDefinition": "Select Interaction Definition Namespace"
+                    ":Target": "Select Target Namespace"
+                "/Headers":
+                    "/Text":
+                        ":Text": "Namespace"
+                        ":Tooltip": "The namespace of the class"
+            "/TypeListDialog":
+                ":Title": "Select Class"
+                "/Titles":
+                    ":InteractionDefinition": "Select Interaction Definition Class"
+                    ":Target": "Select Target Class"
+                "/Headers":
+                    "/Type":
+                        ":Text": "Class"
+                        ":Tooltip": "The name of the class"
+            "/SkillListDialog":
+                ":Title": "Specify Skill Levels"
+                "/SubmenuTitles":
+                    ":SkillLevel": "Specify Skill Level"
+                "/SubmenuPrompts":
+                    ":SkillLevel": "Enter in the skill level (a value greater than maximum sets it to maximum)."
+                "/Headers":
+                    "/Skill":
+                        ":Text": "Skill"
+                        ":Tooltip": "The name of the skill"
+                    "/Level":
+                        ":Text": "Level"
+                        ":Tooltip": "The skill level"
+            "/TraitListDialog":
+                ":Title": "Select Traits"
+                "/Titles":
+                    ":Explicit": "Select Explicit Traits"
+                    ":Hidden": "Select Hidden Traits"
+                    ":Potential": "Select Possible Random Traits"
+                "/Headers":
+                    "/Trait":
+                        ":Text": "Trait"
+                        ":Tooltip": "The name of the trait"
+                    "/Enabled":
+                        ":Text": "Enabled"
+                        ":Tooltip": "Whether the trait is enabled"
+                "/Options":
+                    "/Enabled":
+                        ":True": "True"
+                        ":False": "False"
+            "/MotiveListDialog":
+                ":Title": "Select Motives"
+                "/Headers":
+                    "/Text":
+                        ":Text": "Motive"
+                        ":Tooltip": "The name of the motive"
+                    "/TextInList":
+                        ":Text": "Enabled"
+                        ":Tooltip": "Whether the motive is enabled"
+                "/Options":
+                    "/TextInList":
+                        ":True": "True"
+                        ":False": "False"
+            "/CASAgeGenderFlagListDialog":
+                ":Title": "Select Allowed Demographics"
+                "/Titles":
+                    ":Age": "Select Allowed Ages"
+                    ":Gender": "Select Allowed Genders"
+                "/Headers":
+                    "/CASAgeGenderFlag":
+                        ":Text": "Setting"
+                        ":Tooltip": "The name of the setting corresponding to the demographic to allow"
+                    "/Enabled":
+                        ":Text": "Enabled"
+                        ":Tooltip": "Whether the demographic is allowed"
+                "/Options":
+                    "/CASAgeGenderFlag":
+                        ":Baby": "Allow Babies"
+                        ":Toddler": "Allow Toddlers"
+                        ":Child": "Allow Children"
+                        ":Teen": "Allow Teens"
+                        ":YoungAdult": "Allow Young Adults"
+                        ":Adult": "Allow Adults"
+                        ":Elder": "Allow Elders"
+                        ":Male": "Allow Males"
+                        ":Female": "Allow Females"
+                    "/Enabled":
+                        ":True": "True"
+                        ":False": "False"
+            "/ServiceOutfitDemographicDialog":
+                ":Title": "Select Demographic"
+                "/Titles":
+                    ":Age": "Select Age"
+                    ":Gender": "Select Gender"
+                "/Headers":
+                    "/CASAgeGenderFlag":
+                        ":Text": "Demographic"
+                        ":Tooltip": "The name of the demographic"
+                "/Options":
+                    "/CASAgeGenderFlag":
+                        ":Baby": "Baby"
+                        ":Toddler": "Toddler"
+                        ":Child": "Child"
+                        ":Teen": "Teen"
+                        ":Adult": "Young Adult/Adult"
+                        ":Elder": "Elder"
+                        ":Male": "Male"
+                        ":Female": "Female"
+            "/PartOverrideListDialog":
+                ":Title": "Select Part Overrides"
+                "/Headers":
+                    "/PartType":
+                        ":Text": "Part Type"
+                        ":Tooltip": "The name of the part type"
+                    "/Enabled":
+                        ":Text": "Enabled"
+                        ":Tooltip": "Whether the part override is enabled"
+                "/Options":
+                    "/PartType":
+                        ":Accessories": "Accessories"
+                        ":Armband": "Armband"
+                        ":Beard": "Facial Hair"
+                        ":Blush": "Blush"
+                        ":BodyHairCalves": "Body Hair (Calves)"
+                        ":BodyHairFeet": "Body Hair (Feet)"
+                        ":BodyHairForearms": "Body Hair (Forearms)"
+                        ":BodyHairFullBack": "Body Hair (Full Back)"
+                        ":BodyHairLowerBack": "Body Hair (Lower Back)"
+                        ":BodyHairStomach": "Body Hair (Stomach)"
+                        ":BodyHairUpperBack": "Body Hair (Upper Back)"
+                        ":BodyHairUpperChest": "Body Hair (Upper Chest)"
+                        ":Bracelet": "Bracelet"
+                        ":CostumeMakeup": "Costume Makeup"
+                        ":Earrings": "Earrings"
+                        ":Eyebrows": "Eyebrows"
+                        ":EyeLiner": "Eyeliner"
+                        ":EyeShadow": "Eyeshadow"
+                        ":FirstAccessories": "Accessories"
+                        ":FirstFace": "Lipstick"
+                        ":FullBody": "Full Body"
+                        ":Glasses": "Glasses"
+                        ":Gloves": "Gloves"
+                        ":Hair": "Hair"
+                        ":Lipstick": "Lipstick"
+                        ":LeftEarring": "Left Earring"
+                        ":LeftGarter": "Left Garter"
+                        ":LowerBody": "Lower Body"
+                        ":Mascara": "Mascara"
+                        ":Necklace": "Necklace"
+                        ":NoseRing": "Nose Ring"
+                        ":RightEarring": "Right Earring"
+                        ":RightGarter": "Right Garter"
+                        ":Ring": "Ring"
+                        ":Shoes": "Shoes"
+                        ":Socks": "Socks"
+                        ":UpperBody": "Upper Body"
+                        ":WeddingRing": "Wedding Ring"
+                    "/Enabled":
+                        ":True": "True"
+                        ":False": "False"
+            "/ServiceProfileFlagListDialog":
+                ":Title": "Select Service Properties"
+                "/Headers":
+                    "/ServiceProfileFlag":
+                        ":Text": "Property"
+                        ":Tooltip": "The name of the property"
+                    "/Enabled":
+                        ":Text": "Enabled"
+                        ":Tooltip": "Whether the property is enabled"
+                "/Options":
+                    "/ServiceProfileFlag":
+                        ":LiveInService": "Live-In Service"
+                        ":QuietAroundSleepingSims": "Quiet Around Sleeping Sims"
+                        ":ReportsFires": "Report Fires to the Fire Department"
+                        ":ScaredOfBonehilda": "Scared of Bonehilda"
+                        ":WaitsBeforePuttingAwayLeftovers": "Wait Before Putting Away Leftovers"
+                        ":Recurrent": "Recurring"
+                        ":EmergencyService": "Emergency Service"
+                        ":AlwaysTryToSendTheSameSim": "Always Try to Send the Same Sim"
+                        ":BabysittingService": "Care for Babies, Toddlers, and Children"
+                        ":RequireBeInSameRoom": "Must Be in the Same Room As Babies, Toddlers, and Children"
+                        ":PreventSocialization": "Prevent Socializing"
+                        ":CanBeAskedToCook": "Can Be Asked to Cook"
+                    "/Enabled":
+                        ":True": "True"
+                        ":False": "False"
+            "/ActiveTopicActionActivenessDialog":
+                ":Title": "Select Actor Type"
+                "/Options":
+                    ":FPA": "First Person Actor"
+                    ":SPA": "Second Person Actor"
+            "/LongTermRelationshipTypeDialog":
+                ":Title": "Select Long Term Relationship"
+                "/Options":
+                    ":All": "All"
+                    ":Default": "Default"
+                    ":Spouse": "Spouse"
+                    ":Ex": "Ex"
+                    ":ExSpouse": "Ex-Spouse"
+            "/UpdateTypeDialog":
+                ":Title": "Select Update Type"
+                "/Options":
+                    ":First": "Continuous Flow"
+                    ":ContinuousFlow": "Continuous Flow"
+                    ":ImmediateDelta": "Immediate Delta"
+            "/ServiceProfileListDialog":
+                "/Titles":
+                    ":Singular": "Select Service"
+                    ":Plural": "Select Services"
+                "/Headers":
+                    "/Name":
+                        ":Text": "Name"
+                        ":Tooltip": "The internal name of the profile"
+                    "/Title":
+                        ":Text": "Title"
+                        ":Tooltip": "The display name of the profile"
+            "/ActiveTopicActionListDialog":
+                "/Titles":
+                    ":Singular": "Select Action"
+                    ":Plural": "Select Actions"
+                "/Headers":
+                    "/ActiveTopicAction":
+                        ":Text": "Action"
+                        ":Tooltip": "The name of the action"
+                    "/Grouping":
+                        ":Text": "Grouping"
+                        ":Tooltip": "The grouping of the action"
+                    "/Activeness":
+                        ":Text": "FPA/SPA"
+                        ":Tooltip": "Whether the actor of the action is the first person actor (FPA) or second person actor (SPA)"
+                "/Options":
+                    "/Activeness":
+                        ":FPA": "FPA"
+                        ":SPA": "SPA"
+            "/OutputListDialog":
+                "/Titles":
+                    ":Singular": "Select Output"
+                    ":Plural": "Select Outputs"
+                "/Headers":
+                    "/InteractionDefinitionType":
+                        ":Text": "Interaction Definition"
+                        ":Tooltip": "The namespace + class name of the interaction definition"
+                    "/TargetType":
+                        ":Text": "Target Type"
+                        ":Tooltip": "The namespace + class name of the target object type"
+            "/InventoryObjectListDialog":
+                "/Titles":
+                    ":Singular": "Select Inventory Item"
+                    ":Plural": "Select Inventory Items"
+                "/Headers":
+                    "/InstanceName":
+                        ":Text": "Instance Name"
+                        ":Tooltip": "The instance name of the inventory item"
+                    "/Group":
+                        ":Text": "Group"
+                        ":Tooltip": "The group ID of the inventory item"
+                    "/Count":
+                        ":Text": "Count"
+                        ":Tooltip": "The number of instances of the inventory item"
+            "/CreateServiceProfileDialog":
+                ":Title": "Create Service"
+                "/Prompts":
+                    ":Name": "Enter in the internal name of the service (must be unique)."
+                    ":Title": "Enter in the display name of the service (what shows up in the UI)."
+                ":ServiceCreationFailed": "Service Creation Failed"
+                ":NotUnique": "The internal name was not unique."
+                ":NameEmpty": "The internal name was not specified."
+                ":TitleEmpty": "The display name was not specified."
+            "/CloneServiceProfileDialog":
+                ":Title": "Clone Service"
+                ":Prompt": "Enter in the new internal name of the cloned service (must be unique)."
+            "/EditServiceProfileDialog":
+                ":Title": "Specify Display Name"
+                ":Prompt": "Enter in display name of the service (what shows up in the UI)."
+                ":TitleChangeFailed": "Invalid Input"
+            "/PhoneCallFeedbackDialog":
+                ":Title": "Specify Phone Call Feedback"
+                "/Prompts":
+                    ":SetCancelledMessage": "Enter in the feedback for cancelling the service."
+                    ":SetCancelledWhileActiveMessage": "Enter in the feedback for cancelling the service while it's active."
+                    ":SetRequestedMessage": "Enter in the feedback for requesting the service."
+            "/DelaysDialog":
+                ":Title": "Specify Arrival and Departure Delays"
+                "/Prompts":
+                    ":SetDelayBeforeArriving": "Enter in the delay (in minutes) for the worker to arrive."
+                    ":SetDelayBeforeLeaving": "Enter in the delay (in minutes) for the worker to leave."
+                    ":SetExtraWaitTimeAfterSocializing": "Enter in the time added to the delay (in minutes) from socializing before the worker leaves."
+            "/AddInventoryObjectDialog":
+                ":Title": "Specify Inventory Item Properties"
+                "/Prompts":
+                    ":SetInstanceName": "Enter in the instance name of the inventory item the worker spawns with."
+                    ":SetGroup": "Enter in the group ID of the inventory item the worker spawns with."
+                    ":SetCount": "Enter in the number of instances of the inventory item the worker spawns with."
+            "/CostDialog":
+                ":Title": "Specify Cost"
+                "/Prompts":
+                    ":Daily": "Enter in the daily cost of the service."
+                    ":Weekly": "Enter in the weekly cost of the service."
+            "/TimeToSpendWorkingDialog":
+                ":Title": "Specify Hours"
+                ":Prompt": "Enter in the number of hours the worker spends performing their service."
+            "/TimeToStartWorkingDialog":
+                ":Title": "Specify Start of Shift"
+                ":Prompt": "Enter in the time the worker starts their shift (in the format of HH:mm:ss)."
+            "/TimeToStopWorkingDialog":
+                ":Title": "Specify End of Shift"
+                ":Prompt": "Enter in the time the worker ends their shift (in the format of HH:mm:ss)."
+            "/PotentialTraitCountDialog":
+                ":Title": "Specify Possible Random Trait Count"
+                ":Prompt": "Enter in number of traits that will be selected randomly from the possible random traits pool."
+            "/ActionNameDialog":
+                ":Title": "Specify Action Name"
+                ":Prompt": "Enter in the name of the action."
+            "/ActualValueDialog":
+                ":Title": "Specify Actual Priority"
+                ":Prompt": "Enter in the actual priority value."
+            "/AdvertisedValueDialog":
+                ":Title": "Specify Advertised Priority"
+                ":Prompt": "Enter in the advertised priority value."
+            "/ServiceCollectionListDialog":
+                ":Title": "Select Service Collection"
+                "/Headers":
+                    "/Text":
+                        ":Text": "Service Collection"
+                        ":Tooltip": "The name of the service collection"
+            "/ExportServiceCollectionFilenameDialog":
+                ":Title": "Export Services"
+                ":Prompt": "Enter in the name of the service collection to export."
+            "/ImportServiceCollectionSuccessDialog":
+                ":Title": "Import Successful"
+                ":Message": "The selected service collection was successfully imported."
+            "/ExportServiceCollectionSuccessDialog":
+                ":Title": "Export Successful"
+                ":Message": "The service collection was successfully exported."
+            "/DeleteServiceCollectionSuccessDialog":
+                ":Title": "Deletion Successful"
+                ":Message": "The selected service collections were successfully deleted."
+            "/NoServiceCollectionsExistDialog":
+                ":Title": "Import Failed"
+                ":Message": "No service collections currently exist."
+            "/ServiceCollectionExistsDialog":
+                ":Title": "Export Failed"
+                ":Message": "A service collection of this name already exists."
+    "/ExpandedHouseholdStaff":
+        "/Interactions":
+            "/ListInteractions":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "List Internal Data of Interactions"
+                "/Headers":
+                    ":ObjectName": "Object Name: "
+                    ":InteractionName": "Interaction Name: "
+                    ":InteractionDefinitionType": "Interaction Definition Type: "
+                    ":TargetType": "Target Type: "
+            "/CreateServiceProfile":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Create Service"
+            "/CloneServiceProfile":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Clone Service"
+            "/DeleteServiceProfile":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Delete Services"
+            "/EditServiceProfile":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Edit Service"
+            "/EditServiceUniform":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Edit Service Uniform"
+            "/ResetServiceUniform":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Reset Service Uniform"
+            "/AssignCarToService":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Assign Car to Service"
+            "/ResetServiceCar":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Reset Service Cars"
+            "/AddActiveTopicAction":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Add Active Topic Action"
+            "/RemoveActiveTopicAction":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Remove Active Topic Actions"
+            "/AddAutonomousInteraction":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Add Autonomous Interaction"
+            "/RemoveAutonomousInteraction":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Remove Autonomous Interactions"
+            "/AddInventoryObjectToService":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Add As Inventory Item for Service"
+            "/AddInventoryObject":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Add Inventory Item"
+            "/RemoveInventoryObject":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Remove Inventory Items"
+            "/ImportServiceCollection":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Import Service Collection"
+            "/ExportServiceCollection":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Export Service Collection"
+            "/DeleteServiceCollection":
+                ":Path": "Expanded Household Staff..."
+                ":Name": "Delete Service Collections"
+            "/AskToCook":
+                ":Path": "Ask {0.String} to Cook..."
+                "/Paths":
+                    ":Single": "Single Serving..."
+                    ":Group": "Group Serving..."
+                    ":Dessert": "Dessert..."
+                    ":Pet": "Pet Food..."
+        "/Services":
+            "/CustomService":
+                ":RequestService": "Hire {0.String}"
+                ":ServiceRequested": "Thanks for the call. I'll be over as soon as I can."
+                ":ServiceCancelled": "The {0.String} service has been cancelled."
+                ":ServiceCancelledWhileActive": "We have already sent a {0.String} over today, but we have cancelled your recurring service."
+                ":NotEnoughFunds": "You don't have enough funds to pay the {0.String}."
+                ":WeeklyPayment": "I'll be taking my weekly salary of {0.Money}. Good Day."
+                "/SetUnsetServiceBed":
+                    ":SetInteractionName": "Set as {1.String} {0.SimFirstName}'s Bed"
+                    ":UnsetInteractionName": "Unset as {1.String} {0.SimFirstName}'s Bed"
