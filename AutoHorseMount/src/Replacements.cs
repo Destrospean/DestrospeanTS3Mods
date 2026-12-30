@@ -131,8 +131,8 @@ namespace Destrospean.AutoHorseMount
 							if (horseSimDescriptions.Count > 0 && sim.IsHuman && !(sim.CurrentInteraction is Sim.Mount))
 							{
 								var horse = horseSimDescriptions[RandomUtil.GetInt(horseSimDescriptions.Count - 1)].CreatedSim;
-								sim.InteractionQueue.PushAsContinuation(Sim.CallPet.Singleton.CreateInstance(horse, sim, new InteractionPriority(InteractionPriorityLevel.Zero), false, true), true);
-								sim.InteractionQueue.PushAsContinuation(Sim.Mount.Singleton.CreateInstance(horse, sim, new InteractionPriority(InteractionPriorityLevel.Zero), false, true), true);
+								sim.InteractionQueue.PushAsContinuation(Sim.CallPet.Singleton.CreateInstance(horse, sim, sim.CurrentInteraction.GetPriority(), false, true), sim.CurrentInteraction.MustRun);
+								sim.InteractionQueue.PushAsContinuation(Sim.Mount.Singleton.CreateInstance(horse, sim, sim.CurrentInteraction.GetPriority(), false, true), sim.CurrentInteraction.MustRun);
 								sim.InteractionQueue.PushAsContinuation(sim.CurrentInteraction, sim.CurrentInteraction.MustRun);
 								return null;
 							}
