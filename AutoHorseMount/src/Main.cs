@@ -1,8 +1,7 @@
-using System;
 using System.Collections.Generic;
 using Destrospean.Utils;
-using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
+using Sims3.Gameplay.Destrospean.AutoHorseMount.Interactions;
 using Sims3.Gameplay.Destrospean.Utils;
 using Sims3.Gameplay.EventSystem;
 using Sims3.Gameplay.ObjectComponents;
@@ -18,23 +17,12 @@ namespace Destrospean.AutoHorseMount
         static Main()
         {
             CommonUtils.ReplaceMethod<RoutingComponent, Replacements.RoutingComponentPatch>(nameof(Replacements.RoutingComponentPatch.GetRouteActionForSubPath));
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                switch (assembly.GetName().Name)
-                {
-                    case "NRaasMasterController":
-                        NRaasMasterControllerIntegration.Init();
-                        break;
-                }
-            }
             var listeners = new List<EventListener>();
-            World.OnObjectPlacedInLotEventHandler += (sender, e) => DebugUtils.TryDisplayScriptError(() =>
+            LoadSaveManager.ObjectGroupsPreLoad += () =>
                 {
-                    if (e is World.OnObjectPlacedInLotEventArgs onObjectPlacedInLotEventArgs)
-                    {
-                        var gameObject = GameObject.GetObject(onObjectPlacedInLotEventArgs.ObjectId);
-                    }
-                });
+                    Sim.Mount.Singleton = new Mount.Definition();
+                    InteractionTuningUtils.CopyTuning(typeof(Sim), typeof(Sim.Mount.Definition), typeof(Mount.Definition));
+                };
             World.sOnWorldLoadFinishedEventHandler += (sender, e) => DebugUtils.TryDisplayScriptError(() =>
                 {
                     listeners.Add(EventTracker.AddListener(EventTypeId.kSimInstantiated, evt => DebugUtils.TryDisplayScriptError(() =>
