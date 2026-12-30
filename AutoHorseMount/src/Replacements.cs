@@ -21,25 +21,6 @@ namespace Destrospean.AutoHorseMount
     {
         public abstract class RoutingComponentPatch : RoutingComponent
         {
-	        public static bool IsValidTargetCallPet(Sim actor, Sim target)
-	        {
-		        if (!target.IsPet || WildHorses.IsWildHorse(target) || target.IsWildAnimal)
-		        {
-			        return false;
-		        }
-		        var relationship = target.GetRelationship(actor, false);
-		        if (relationship == null)
-		        {
-			        return false;
-		        }
-		        var distanceToObjectSquared = target.GetDistanceToObjectSquared(actor);
-		        if (target.LotCurrent != actor.LotCurrent && distanceToObjectSquared > (double)Sim.CallPet.kMaxCallPetDistanceSqr || target.Household != actor.Household && relationship.CurrentLTRLiking < (double)Sim.CallPet.kMinCallPetLTR || distanceToObjectSquared < (double)Sim.CallPet.kMinCallPetDistanceSqr)
-		        {
-			        return false;
-		        }
-		        return !target.IsInBeingRiddenPosture && !((target.InteractionQueue.RunningInteraction as SocialInteractionB)?.LinkedInteractionInstance is Sim.Mount);
-	        }
-
 	        public new RouteAction GetRouteActionForSubPath(Route r, uint subPathIndex, Route processedPath)
 			{
 				if (subPathIndex >= processedPath.GetNumPaths())
@@ -200,6 +181,25 @@ namespace Destrospean.AutoHorseMount
 				}
 				return null;
 			}
+	        
+	        public static bool IsValidTargetCallPet(Sim actor, Sim target)
+	        {
+		        if (!target.IsPet || WildHorses.IsWildHorse(target) || target.IsWildAnimal)
+		        {
+			        return false;
+		        }
+		        var relationship = target.GetRelationship(actor, false);
+		        if (relationship == null)
+		        {
+			        return false;
+		        }
+		        var distanceToObjectSquared = target.GetDistanceToObjectSquared(actor);
+		        if (target.LotCurrent != actor.LotCurrent && distanceToObjectSquared > (double)Sim.CallPet.kMaxCallPetDistanceSqr || target.Household != actor.Household && relationship.CurrentLTRLiking < (double)Sim.CallPet.kMinCallPetLTR || distanceToObjectSquared < (double)Sim.CallPet.kMinCallPetDistanceSqr)
+		        {
+			        return false;
+		        }
+		        return !target.IsInBeingRiddenPosture && !((target.InteractionQueue.RunningInteraction as SocialInteractionB)?.LinkedInteractionInstance is Sim.Mount);
+	        }
         }
     }
 }
