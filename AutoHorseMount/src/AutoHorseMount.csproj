@@ -45,12 +45,6 @@
     <Compile Include="..\..\Common\src\Utils\DebugUtils.cs">
       <Link>Utils\DebugUtils.cs</Link>
     </Compile>
-    <Compile Include="..\..\Common\src\Utils\InteractionObjectTypeUtils.cs">
-      <Link>Utils\InteractionObjectTypeUtils.cs</Link>
-    </Compile>
-    <Compile Include="..\..\Common\src\Utils\InteractionTuningUtils.cs">
-      <Link>Utils\InteractionTuningUtils.cs</Link>
-    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Replacements.cs" />
     <Compile Include="Main.cs" />
