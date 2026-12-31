@@ -73,9 +73,9 @@ namespace Sims3.Gameplay.Destrospean.AutoHorseMount.Interactions
 			EndCommodityUpdates(succeeded);
 			if (Actor.HasExitReason(ExitReason.Finished))
 			{
-				succeeded = RandomUtil.CoinFlip() ? Actor.InteractionQueue.TryPushAsContinuation(this, new SocialInteractionA.Definition("Pet On Floor Auto Accept", new string[0], null, false), target) : Actor.InteractionQueue.TryPushAsContinuation(this, new SocialInteractionA.Definition("PraisePet", new string[0], null, false), target);
+				succeeded = NextInteraction == null ? RandomUtil.CoinFlip() ? Actor.InteractionQueue.TryPushAsContinuation(this, new SocialInteractionA.Definition("Pet On Floor Auto Accept", new string[0], null, false), target) : Actor.InteractionQueue.TryPushAsContinuation(this, new SocialInteractionA.Definition("PraisePet", new string[0], null, false), target) : Actor.InteractionQueue.PushAsContinuation(this, NextInteraction, MustRun, true);
 			}
-			return succeeded && (NextInteraction == null || Actor.InteractionQueue.PushAsContinuation(this, NextInteraction, MustRun, true));
+			return succeeded;
 		}
 	}
 }
