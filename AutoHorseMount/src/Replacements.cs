@@ -3,6 +3,8 @@ using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Core;
+using Sims3.Gameplay.Destrospean.AutoHorseMount.Interactions;
+using Sims3.Gameplay.Interactions;
 using Sims3.Gameplay.Interfaces;
 using Sims3.Gameplay.ObjectComponents;
 using Sims3.Gameplay.Objects;
@@ -107,14 +109,32 @@ namespace Destrospean.AutoHorseMount
 							}
 							return new FollowSubPathRouteAction(Owner, processedPath);
 						case PathType.VehiclePath:
-							var horseSimDescriptions = SimDescription.GetSimDescriptionsInWorld().FindAll(x => x.IsHorse && x.CreatedSim != null && !x.CreatedSim.IsInBeingRiddenPosture && !((x.CreatedSim.InteractionQueue.RunningInteraction as SocialInteractionB)?.LinkedInteractionInstance is Sim.Mount) && BorrowHorseSituation.IsPermittedToRide(sim, x.CreatedSim) && IsValidTargetCallPet(sim, x.CreatedSim) && !Boat.IsEitherSimInABoat(sim, x.CreatedSim));
-							if (horseSimDescriptions.Count > 0 && sim.IsHuman && !(sim.CurrentInteraction is Sim.Mount))
+							if (!SetTravelPreference.SimTravelPreferences.TryGetValue(sim.SimDescription.SimDescriptionId, out var travelPreference))
 							{
-								var horse = horseSimDescriptions[RandomUtil.GetInt(horseSimDescriptions.Count - 1)].CreatedSim;
-								sim.InteractionQueue.PushAsContinuation(Sim.CallPet.Singleton.CreateInstance(horse, sim, sim.CurrentInteraction.GetPriority(), false, true), sim.CurrentInteraction.MustRun);
-								sim.InteractionQueue.PushAsContinuation(Sim.Mount.Singleton.CreateInstance(horse, sim, sim.CurrentInteraction.GetPriority(), false, true), sim.CurrentInteraction.MustRun);
-								sim.InteractionQueue.PushAsContinuation(sim.CurrentInteraction, sim.CurrentInteraction.MustRun);
-								return null;
+								travelPreference = SetTravelPreference.kDefaultTravelPreference;
+							}
+							switch (travelPreference)
+							{
+								case SetTravelPreference.TravelPreferences.Car:
+									break;
+								case SetTravelPreference.TravelPreferences.Horse:
+									var horseSimDescriptions = SimDescription.GetSimDescriptionsInWorld().FindAll(x => x.IsHorse && x.CreatedSim != null && !x.CreatedSim.IsInBeingRiddenPosture && !((x.CreatedSim.InteractionQueue.RunningInteraction as SocialInteractionB)?.LinkedInteractionInstance is Sim.Mount) && BorrowHorseSituation.IsPermittedToRide(sim, x.CreatedSim) && (x.CreatedSim.GetDistanceToObjectSquared(sim) < Sim.CallPet.kMinCallPetDistanceSqr || IsValidTargetCallPet(sim, x.CreatedSim)) && !Boat.IsEitherSimInABoat(sim, x.CreatedSim));
+									if (horseSimDescriptions.Count > 0 && sim.IsHuman && !(sim.CurrentInteraction is Sim.Mount))
+									{
+										var preferredHorse = SetPreferredHorse.SimPreferredHorseMap.TryGetValue(sim.SimDescription.SimDescriptionId, out var horseSimDescriptionId) ? SimDescription.Find(horseSimDescriptionId)?.CreatedSim : null;
+										if (!horseSimDescriptions.Exists(x => x.CreatedSim == preferredHorse))
+										{
+											preferredHorse = null;
+										}
+										var horse = preferredHorse ?? horseSimDescriptions[RandomUtil.GetInt(horseSimDescriptions.Count - 1)].CreatedSim;
+										var callPet = (CallPet)CallPet.Singleton.CreateInstance(horse, sim, new InteractionPriority(sim.CurrentInteraction.GetPriority().Level, sim.CurrentInteraction.GetPriority().Value + 1), false, true);
+										var mount = (Mount)Mount.Singleton.CreateInstance(horse, sim, new InteractionPriority(sim.CurrentInteraction.GetPriority().Level, sim.CurrentInteraction.GetPriority().Value + 1), false, true);
+										callPet.NextInteraction = mount;
+										mount.NextInteraction = sim.CurrentInteraction;
+										sim.InteractionQueue.PushAsContinuation(horse.GetDistanceToObjectSquared(sim) < Sim.CallPet.kMinCallPetDistanceSqr ? (InteractionInstance)mount : callPet, sim.CurrentInteraction.MustRun);
+										return null;
+									}
+									goto case SetTravelPreference.TravelPreferences.Car;
 							}
 							return new GetInVehicleRouteAction(Owner as Sim, processedPath);
 						case PathType.BoatPath:
@@ -193,7 +213,7 @@ namespace Destrospean.AutoHorseMount
 			        return false;
 		        }
 		        var distanceToObjectSquared = target.GetDistanceToObjectSquared(actor);
-		        if (target.LotCurrent != actor.LotCurrent && distanceToObjectSquared > (double)Sim.CallPet.kMaxCallPetDistanceSqr || target.Household != actor.Household && relationship.CurrentLTRLiking < (double)Sim.CallPet.kMinCallPetLTR || distanceToObjectSquared < (double)Sim.CallPet.kMinCallPetDistanceSqr)
+		        if (target.LotCurrent != actor.LotCurrent && distanceToObjectSquared > Sim.CallPet.kMaxCallPetDistanceSqr || target.Household != actor.Household && relationship.CurrentLTRLiking < Sim.CallPet.kMinCallPetLTR || distanceToObjectSquared < Sim.CallPet.kMinCallPetDistanceSqr)
 		        {
 			        return false;
 		        }

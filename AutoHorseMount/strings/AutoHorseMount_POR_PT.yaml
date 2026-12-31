@@ -2,4 +2,11 @@
     "/AutoHorseMount":
         "/Interactions":
             "/SetPreferredHorse":
-                ":Name": "Set As Preferred Mount"
+                ":Name": "Make Preferred Mount"
+            "/SetTravelPreference":
+                ":Path": "Preferred Mode of Travel..."
+                "/Names":
+                    ":Car": "Vehicle"
+                    ":Horse": "Horse"
+                "/Tooltips":
+                    ":TravelPreferenceAlreadySelected": "This is already {0.SimFirstName}'s preferred mode of travel."
