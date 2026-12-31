@@ -86,7 +86,7 @@ namespace Destrospean.AutoHorseMount
 							{
 								return new Ocean.GoFromPondOrOceanWalkToStandingRouteAction(sim);
 							}
-							return !isSlaveRoute ? new FollowSubPathRouteAction(Owner, processedPath) : new FollowSubPathRouteAction(Owner, processedPath, slaveObjects, slavesRoute);
+							return isSlaveRoute ? new FollowSubPathRouteAction(Owner, processedPath, slaveObjects, slavesRoute) : new FollowSubPathRouteAction(Owner, processedPath);
 						case PathType.OceanPath:
 							return new Ocean.FollowOceanPathAction(sim, processedPath);
 						case PathType.WadePath:
