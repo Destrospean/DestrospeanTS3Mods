@@ -18,7 +18,7 @@ using Sims3.SimIFace;
 
 namespace Destrospean.AutoHorseMount
 {
-    public class Replacements
+    public static class Replacements
     {
         public abstract class RoutingComponentPatch : RoutingComponent
         {
