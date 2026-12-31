@@ -72,12 +72,13 @@ namespace Sims3.Gameplay.Destrospean.AutoHorseMount.Interactions
 
         public enum TravelPreferences
         {
-            Car,
-            Horse
+            Vehicle = 1,
+            Horse = 2
         }
 
         [Tunable]
-        public static TravelPreferences kDefaultTravelPreference;
+        [TunableComment("The mode of travel each Sim prefers by default (options: Vehicle, Horse).")]
+        public static TravelPreferences kDefaultTravelPreference = TravelPreferences.Vehicle;
 
         public static readonly string LocalizationKey = typeof(SetTravelPreference).GetLocalizationKey();
 

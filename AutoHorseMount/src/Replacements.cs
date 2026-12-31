@@ -115,7 +115,7 @@ namespace Destrospean.AutoHorseMount
 							}
 							switch (travelPreference)
 							{
-								case SetTravelPreference.TravelPreferences.Car:
+								case SetTravelPreference.TravelPreferences.Vehicle:
 									break;
 								case SetTravelPreference.TravelPreferences.Horse:
 									var horseSimDescriptions = SimDescription.GetSimDescriptionsInWorld().FindAll(x => x.IsHorse && x.CreatedSim != null && !x.CreatedSim.IsInBeingRiddenPosture && !((x.CreatedSim.InteractionQueue.RunningInteraction as SocialInteractionB)?.LinkedInteractionInstance is Sim.Mount) && BorrowHorseSituation.IsPermittedToRide(sim, x.CreatedSim) && (x.CreatedSim.GetDistanceToObjectSquared(sim) < Sim.CallPet.kMinCallPetDistanceSqr || IsValidTargetCallPet(sim, x.CreatedSim)) && !Boat.IsEitherSimInABoat(sim, x.CreatedSim));
@@ -134,7 +134,7 @@ namespace Destrospean.AutoHorseMount
 										sim.InteractionQueue.PushAsContinuation(horse.GetDistanceToObjectSquared(sim) < Sim.CallPet.kMinCallPetDistanceSqr ? (InteractionInstance)mount : callPet, sim.CurrentInteraction.MustRun);
 										return null;
 									}
-									goto case SetTravelPreference.TravelPreferences.Car;
+									goto case SetTravelPreference.TravelPreferences.Vehicle;
 							}
 							return new GetInVehicleRouteAction(Owner as Sim, processedPath);
 						case PathType.BoatPath:

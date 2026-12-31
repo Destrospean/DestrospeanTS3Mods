@@ -6,7 +6,7 @@
             "/SetTravelPreference":
                 ":Path": "Preferred Mode of Travel..."
                 "/Names":
-                    ":Car": "Vehicle"
                     ":Horse": "Horse"
+                    ":Vehicle": "Vehicle"
                 "/Tooltips":
                     ":TravelPreferenceAlreadySelected": "This is already {0.SimFirstName}'s preferred mode of travel."
