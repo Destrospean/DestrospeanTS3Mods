@@ -206,16 +206,14 @@ namespace Destrospean.HairTrouble
             {
                 hairGrowthScriptTask.Stop();
             }
-            SimHairGrowth.HairGrowthScriptTasks[simDescription.SimDescriptionId] = new ActionScriptTaskRepeating(() =>
+            (SimHairGrowth.HairGrowthScriptTasks[simDescription.SimDescriptionId] = new ActionScriptTaskRepeating(() =>
                 {
-                    var deltaTicks = SimClock.CurrentTicks - (SimHairGrowth.TimesOfLastHairGrowth.TryGetValue(simDescription.SimDescriptionId, out var timeOfLastHairGrowth) ? timeOfLastHairGrowth : SimHairGrowth.TimesOfLastHairGrowth[simDescription.SimDescriptionId] = SimClock.CurrentTicks);
-                    if (Settings.kEnableHairGrowth && (Settings.kEnableHairGrowthForInactiveSims && simDescription.Household != Household.ActiveHousehold && (!SimHairGrowth.PreferredHairGrowthStates.TryGetValue(simDescription.SimDescriptionId, out var preferredHairGrowthState) || preferredHairGrowthState > simDescription.GetHairGrowthState()) || simDescription.Household == Household.ActiveHousehold) && deltaTicks >= SimClock.ConvertToTicks(Settings.kHairGrowthInterval, Settings.kHairGrowthIntervalUnit))
+                    if (Settings.kEnableHairGrowth && (Settings.kEnableHairGrowthForInactiveSims && simDescription.Household != Household.ActiveHousehold && (!SimHairGrowth.PreferredHairGrowthStates.TryGetValue(simDescription.SimDescriptionId, out var preferredHairGrowthState) || preferredHairGrowthState > simDescription.GetHairGrowthState()) || simDescription.Household == Household.ActiveHousehold) &&  SimClock.CurrentTicks - (SimHairGrowth.TimesOfLastHairGrowth.TryGetValue(simDescription.SimDescriptionId, out var timeOfLastHairGrowth) ? timeOfLastHairGrowth : SimHairGrowth.TimesOfLastHairGrowth[simDescription.SimDescriptionId] = SimClock.CurrentTicks) >= SimClock.ConvertToTicks(Settings.kHairGrowthInterval, Settings.kHairGrowthIntervalUnit))
                     {
                         SimHairGrowth.TimesOfLastHairGrowth[simDescription.SimDescriptionId] = SimClock.CurrentTicks;
                         simDescription.IncrementHairGrowthState();
                     }
-                });
-            SimHairGrowth.HairGrowthScriptTasks[simDescription.SimDescriptionId].Start();
+                })).Start();
         }
         
         public static void FixUpOutfitHairData(SimDescription simDescription)
