@@ -102,7 +102,11 @@ namespace Destrospean.HairTrouble
                             if (evt is SimDescriptionEvent simDescriptionEvent && SimDescription.GetIMiniSimDescription(simDescriptionEvent.SimDescription.SimDescriptionId) == null)
                             {
                                 simDescriptionEvent.SimDescription.ClearOriginalOverallHairColors();
-                                SimHairGrowth.HairGrowthAlarms.Remove(simDescriptionEvent.SimDescription.SimDescriptionId);
+                                if (SimHairGrowth.HairGrowthScriptTasks.TryGetValue(simDescriptionEvent.SimDescription.SimDescriptionId, out var hairGrowthScriptTask))
+                                {
+                                    hairGrowthScriptTask.Stop();
+                                }
+                                SimHairGrowth.HairGrowthScriptTasks.Remove(simDescriptionEvent.SimDescription.SimDescriptionId);
                                 SimHairGrowth.HairGrowthStates.Remove(simDescriptionEvent.SimDescription.SimDescriptionId);
                                 SimHairGrowth.PreferredHairGrowthStates.Remove(simDescriptionEvent.SimDescription.SimDescriptionId);
                                 SimHairGrowth.PreferredHairstylesByOutfitAndGrowthState.Remove(simDescriptionEvent.SimDescription.SimDescriptionId);
@@ -135,14 +139,11 @@ namespace Destrospean.HairTrouble
             World.sOnWorldQuitEventHandler += (sender, e) =>
                 {
                     ((HudModel)Responder.Instance.HudModel).SimAppearanceChanged -= OnSimAppearanceChanged;
-                    foreach (var alarmHandle in SimHairGrowth.HairGrowthAlarms.Values)
+                    foreach (var hairGrowthScriptTask in SimHairGrowth.HairGrowthScriptTasks.Values)
                     {
-                        if (alarmHandle != AlarmHandle.kInvalidHandle)
-                        {
-                            AlarmManager.Global.RemoveAlarm(alarmHandle);
-                        }
+                        hairGrowthScriptTask.Stop();
                     }
-                    SimHairGrowth.HairGrowthAlarms.Clear();
+                    SimHairGrowth.HairGrowthScriptTasks.Clear();
                     foreach (var listener in listeners)
                     {
                         EventTracker.RemoveListener(listener);
@@ -201,18 +202,20 @@ namespace Destrospean.HairTrouble
             {
                 SimHairGrowth.PreferredHairGrowthStates[simDescription.SimDescriptionId] = initialHairGrowthState;
             }
-            if (SimHairGrowth.HairGrowthAlarms.TryGetValue(simDescription.SimDescriptionId, out var alarmHandle) && alarmHandle != AlarmHandle.kInvalidHandle)
+            if (SimHairGrowth.HairGrowthScriptTasks.TryGetValue(simDescription.SimDescriptionId, out var hairGrowthScriptTask))
             {
-                AlarmManager.Global.RemoveAlarm(alarmHandle);
+                hairGrowthScriptTask.Stop();
             }
-            SimHairGrowth.HairGrowthAlarms[simDescription.SimDescriptionId] = AlarmManager.Global.AddAlarmRepeating(1f, TimeUnit.Minutes, () =>
+            SimHairGrowth.HairGrowthScriptTasks[simDescription.SimDescriptionId] = new ActionScriptTaskRepeating(() =>
                 {
-                    if (Settings.kEnableHairGrowth && (Settings.kEnableHairGrowthForInactiveSims && simDescription.Household != Household.ActiveHousehold && (!SimHairGrowth.PreferredHairGrowthStates.TryGetValue(simDescription.SimDescriptionId, out var preferredHairGrowthState) || preferredHairGrowthState > simDescription.GetHairGrowthState()) || simDescription.Household == Household.ActiveHousehold) && SimClock.CurrentTicks - (SimHairGrowth.TimesOfLastHairGrowth.TryGetValue(simDescription.SimDescriptionId, out var timeOfLastHairGrowth) ? timeOfLastHairGrowth : SimHairGrowth.TimesOfLastHairGrowth[simDescription.SimDescriptionId] = SimClock.CurrentTicks) >= SimClock.ConvertToTicks(Settings.kHairGrowthInterval, Settings.kHairGrowthIntervalUnit))
+                    var deltaTicks = SimClock.CurrentTicks - (SimHairGrowth.TimesOfLastHairGrowth.TryGetValue(simDescription.SimDescriptionId, out var timeOfLastHairGrowth) ? timeOfLastHairGrowth : SimHairGrowth.TimesOfLastHairGrowth[simDescription.SimDescriptionId] = SimClock.CurrentTicks);
+                    if (Settings.kEnableHairGrowth && (Settings.kEnableHairGrowthForInactiveSims && simDescription.Household != Household.ActiveHousehold && (!SimHairGrowth.PreferredHairGrowthStates.TryGetValue(simDescription.SimDescriptionId, out var preferredHairGrowthState) || preferredHairGrowthState > simDescription.GetHairGrowthState()) || simDescription.Household == Household.ActiveHousehold) && deltaTicks >= SimClock.ConvertToTicks(Settings.kHairGrowthInterval, Settings.kHairGrowthIntervalUnit))
                     {
                         SimHairGrowth.TimesOfLastHairGrowth[simDescription.SimDescriptionId] = SimClock.CurrentTicks;
-                        ActionScriptTask.Start(() => simDescription.IncrementHairGrowthState());
+                        simDescription.IncrementHairGrowthState();
                     }
-                }, 1f, TimeUnit.Minutes, "Hair Growth Alarm -- SimDescriptionId: " + simDescription.SimDescriptionId, AlarmType.NeverPersisted, simDescription);
+                });
+            SimHairGrowth.HairGrowthScriptTasks[simDescription.SimDescriptionId].Start();
         }
         
         public static void FixUpOutfitHairData(SimDescription simDescription)

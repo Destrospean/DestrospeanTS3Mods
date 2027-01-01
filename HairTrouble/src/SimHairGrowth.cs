@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Destrospean.Enums.HairTrouble;
+using Destrospean.Misc;
 using Destrospean.UI.Columns.HairTrouble;
 using Destrospean.Utils;
 using Destrospean.Utils.HairTrouble;
@@ -122,7 +123,7 @@ namespace Destrospean.HairTrouble
                
         public static Dictionary<string, HairGrowthStates> HairClassifications => sHairGrowthStateMap;
         
-        public static Dictionary<ulong, AlarmHandle> HairGrowthAlarms = new Dictionary<ulong, AlarmHandle>();
+        public static Dictionary<ulong, ActionScriptTaskRepeating> HairGrowthScriptTasks = new Dictionary<ulong, ActionScriptTaskRepeating>();
         
         [PersistableStatic(true)]
         public static Dictionary<ulong, HairGrowthStates> HairGrowthStates = new Dictionary<ulong, HairGrowthStates>();

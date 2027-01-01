@@ -39,8 +39,8 @@
     <BaseIntermediateOutputPath>..\build\obj\</BaseIntermediateOutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\..\Common\src\Misc\ActionScriptTask.cs">
-      <Link>Misc\ActionScriptTask.cs</Link>
+    <Compile Include="..\..\Common\src\Misc\ActionScriptTaskRepeating.cs">
+      <Link>Misc\ActionScriptTaskRepeating.cs</Link>
     </Compile>
     <Compile Include="..\..\Common\src\Misc\DummyComparer.cs">
       <Link>Misc\DummyComparer.cs</Link>
