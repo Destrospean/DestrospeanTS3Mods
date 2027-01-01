@@ -3,6 +3,7 @@ using Sims3.Gameplay.Abstracts;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Core;
+using Sims3.Gameplay.Destrospean.AutoHorseMount;
 using Sims3.Gameplay.Destrospean.AutoHorseMount.Interactions;
 using Sims3.Gameplay.Interactions;
 using Sims3.Gameplay.Interfaces;
@@ -22,7 +23,7 @@ namespace Destrospean.AutoHorseMount
     {
         public abstract class RoutingComponentPatch : RoutingComponent
         {
-	        public new RouteAction GetRouteActionForSubPath(Route rooo, uint subPathIndex, Route processedPath)
+	        public new RouteAction GetRouteActionForSubPath(Route route, uint subPathIndex, Route processedPath)
 			{
 				if (subPathIndex >= processedPath.GetNumPaths())
 				{
@@ -76,6 +77,8 @@ namespace Destrospean.AutoHorseMount
 					switch (pathData.PathType)
 					{
 						case PathType.SimPath:
+						case PathType.HorseLanePath:
+						case PathType.VehiclePath when sim.IsInRidingPosture:
 						{
 							if (!SetTravelPreference.SimTravelPreferences.TryGetValue(sim.SimDescription.SimDescriptionId, out var travelPreference))
 							{
@@ -86,12 +89,14 @@ namespace Destrospean.AutoHorseMount
 								case SetTravelPreference.TravelPreferences.Vehicle:
 									break;
 								case SetTravelPreference.TravelPreferences.Horse:
-									if (processedPath.GetDistanceRemaining() < Car.GetWorldDrivingMinimumDistance())
+									var location = LotLocation.Invalid;
+									World.GetLotLocation(sim.Position, ref location);
+									if (!sim.IsOutside || location.mLevel != 0 || processedPath.GetDistanceRemaining() < Main.kDistanceToDestinationSoSimWillRideHorse)
 									{
 										goto case SetTravelPreference.TravelPreferences.Vehicle;
 									}
 									var horseSimDescriptions = SimDescription.GetSimDescriptionsInWorld().FindAll(x => x.IsHorse && x.CreatedSim != null && !x.CreatedSim.IsInBeingRiddenPosture && !((x.CreatedSim.InteractionQueue.RunningInteraction as SocialInteractionB)?.LinkedInteractionInstance is Sim.Mount) && BorrowHorseSituation.IsPermittedToRide(sim, x.CreatedSim) && (x.CreatedSim.GetDistanceToObjectSquared(sim) < Sim.CallPet.kMinCallPetDistanceSqr || IsValidTargetCallPet(sim, x.CreatedSim)) && !Boat.IsEitherSimInABoat(sim, x.CreatedSim));
-									if (horseSimDescriptions.Count > 0 && sim.IsHuman && !(sim.CurrentInteraction is Sim.Mount))
+									if (horseSimDescriptions.Count > 0 && sim.IsHuman && !(sim.CurrentInteraction is Sim.Mount || sim.IsInRidingPosture))
 									{
 										var horse = SetPreferredHorse.SimPreferredHorseMap.TryGetValue(sim.SimDescription.SimDescriptionId, out var horseSimDescriptionId) ? SimDescription.Find(horseSimDescriptionId)?.CreatedSim : null;
 										if (horse == null || !horseSimDescriptions.Exists(x => x.CreatedSim == horse))
@@ -108,10 +113,6 @@ namespace Destrospean.AutoHorseMount
 									}
 									goto case SetTravelPreference.TravelPreferences.Vehicle;
 							}
-							goto case PathType.HorseLanePath;
-						}
-						case PathType.HorseLanePath:
-						case PathType.VehiclePath when sim.IsInRidingPosture:
 							if (processedPath.GetDistanceRemaining() > 1.5f && Umbrella.ShouldStartUsingUmbrella(sim, adjustedWalkStyleForRoute))
 							{
 								return new Umbrella.PullOutUmbrellaRouteAction(sim, processedPath);
@@ -121,6 +122,7 @@ namespace Destrospean.AutoHorseMount
 								return new Ocean.GoFromPondOrOceanWalkToStandingRouteAction(sim);
 							}
 							return isSlaveRoute ? new FollowSubPathRouteAction(Owner, processedPath, slaveObjects, slavesRoute) : new FollowSubPathRouteAction(Owner, processedPath);
+						}
 						case PathType.OceanPath:
 							return new Ocean.FollowOceanPathAction(sim, processedPath);
 						case PathType.WadePath:
@@ -134,7 +136,7 @@ namespace Destrospean.AutoHorseMount
 								{
 									return new FollowSubPathRouteAction(sim, processedPath, slaveObjects, slavesRoute);
 								}
-								var stroller = Stroller.GetStroller(sim, LotManager.GetLotAtPoint(rooo.GetCurrentStartPoint()));
+								var stroller = Stroller.GetStroller(sim, LotManager.GetLotAtPoint(route.GetCurrentStartPoint()));
 								if (stroller != null)
 								{
 									processedPath.AddObjectToIgnoreForRoute(stroller.ObjectId);
@@ -154,7 +156,7 @@ namespace Destrospean.AutoHorseMount
 									break;
 								case SetTravelPreference.TravelPreferences.Horse:
 									var horseSimDescriptions = SimDescription.GetSimDescriptionsInWorld().FindAll(x => x.IsHorse && x.CreatedSim != null && !x.CreatedSim.IsInBeingRiddenPosture && !((x.CreatedSim.InteractionQueue.RunningInteraction as SocialInteractionB)?.LinkedInteractionInstance is Sim.Mount) && BorrowHorseSituation.IsPermittedToRide(sim, x.CreatedSim) && (x.CreatedSim.GetDistanceToObjectSquared(sim) < Sim.CallPet.kMinCallPetDistanceSqr || IsValidTargetCallPet(sim, x.CreatedSim)) && !Boat.IsEitherSimInABoat(sim, x.CreatedSim));
-									if (horseSimDescriptions.Count > 0 && sim.IsHuman && !(sim.CurrentInteraction is Sim.Mount))
+									if (horseSimDescriptions.Count > 0 && sim.IsHuman && !(sim.CurrentInteraction is Sim.Mount || sim.IsInRidingPosture))
 									{
 										var horse = SetPreferredHorse.SimPreferredHorseMap.TryGetValue(sim.SimDescription.SimDescriptionId, out var horseSimDescriptionId) ? SimDescription.Find(horseSimDescriptionId)?.CreatedSim : null;
 										if (horse == null || !horseSimDescriptions.Exists(x => x.CreatedSim == horse))

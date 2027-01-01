@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Destrospean.AutoHorseMount;
 using Destrospean.Utils;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.CAS;
@@ -9,14 +10,13 @@ using Sims3.Gameplay.Interfaces;
 using Sims3.Gameplay.ObjectComponents;
 using Sims3.Gameplay.Situations;
 using Sims3.SimIFace;
-using Queries = Sims3.Gameplay.Queries;
 
-namespace Destrospean.AutoHorseMount
+namespace Sims3.Gameplay.Destrospean.AutoHorseMount
 {
-    public class Main
+    public static class Main
     {
         [Tunable]
-        protected static bool kInstantiator;
+        public static float kDistanceToDestinationSoSimWillRideHorse = 50f;
 
         static Main()
         {
