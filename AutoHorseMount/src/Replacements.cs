@@ -22,7 +22,7 @@ namespace Destrospean.AutoHorseMount
     {
         public abstract class RoutingComponentPatch : RoutingComponent
         {
-	        public new RouteAction GetRouteActionForSubPath(Route r, uint subPathIndex, Route processedPath)
+	        public new RouteAction GetRouteActionForSubPath(Route rooo, uint subPathIndex, Route processedPath)
 			{
 				if (subPathIndex >= processedPath.GetNumPaths())
 				{
@@ -76,6 +76,40 @@ namespace Destrospean.AutoHorseMount
 					switch (pathData.PathType)
 					{
 						case PathType.SimPath:
+						{
+							if (!SetTravelPreference.SimTravelPreferences.TryGetValue(sim.SimDescription.SimDescriptionId, out var travelPreference))
+							{
+								travelPreference = SetTravelPreference.kDefaultTravelPreference;
+							}
+							switch (travelPreference)
+							{
+								case SetTravelPreference.TravelPreferences.Vehicle:
+									break;
+								case SetTravelPreference.TravelPreferences.Horse:
+									if (processedPath.GetDistanceRemaining() < Car.GetWorldDrivingMinimumDistance())
+									{
+										goto case SetTravelPreference.TravelPreferences.Vehicle;
+									}
+									var horseSimDescriptions = SimDescription.GetSimDescriptionsInWorld().FindAll(x => x.IsHorse && x.CreatedSim != null && !x.CreatedSim.IsInBeingRiddenPosture && !((x.CreatedSim.InteractionQueue.RunningInteraction as SocialInteractionB)?.LinkedInteractionInstance is Sim.Mount) && BorrowHorseSituation.IsPermittedToRide(sim, x.CreatedSim) && (x.CreatedSim.GetDistanceToObjectSquared(sim) < Sim.CallPet.kMinCallPetDistanceSqr || IsValidTargetCallPet(sim, x.CreatedSim)) && !Boat.IsEitherSimInABoat(sim, x.CreatedSim));
+									if (horseSimDescriptions.Count > 0 && sim.IsHuman && !(sim.CurrentInteraction is Sim.Mount))
+									{
+										var horse = SetPreferredHorse.SimPreferredHorseMap.TryGetValue(sim.SimDescription.SimDescriptionId, out var horseSimDescriptionId) ? SimDescription.Find(horseSimDescriptionId)?.CreatedSim : null;
+										if (horse == null || !horseSimDescriptions.Exists(x => x.CreatedSim == horse))
+										{
+											horse = horseSimDescriptions[RandomUtil.GetInt(horseSimDescriptions.Count - 1)].CreatedSim;
+										}
+										var priority = sim.CurrentInteraction.GetPriority();
+										var callPet = (CallPet)CallPet.Singleton.CreateInstance(horse, sim, new InteractionPriority(priority.Level, priority.Value + 1f), false, true);
+										var mount = (Mount)Mount.Singleton.CreateInstance(horse, sim, new InteractionPriority(priority.Level, priority.Value + 1f), false, true);
+										callPet.NextInteraction = mount;
+										mount.NextInteraction = sim.CurrentInteraction;
+										sim.InteractionQueue.PushAsContinuation(horse.GetDistanceToObjectSquared(sim) < Sim.CallPet.kMinCallPetDistanceSqr ? (InteractionInstance)mount : callPet, sim.CurrentInteraction.MustRun);
+										return null;
+									}
+									goto case SetTravelPreference.TravelPreferences.Vehicle;
+							}
+							goto case PathType.HorseLanePath;
+						}
 						case PathType.HorseLanePath:
 						case PathType.VehiclePath when sim.IsInRidingPosture:
 							if (processedPath.GetDistanceRemaining() > 1.5f && Umbrella.ShouldStartUsingUmbrella(sim, adjustedWalkStyleForRoute))
@@ -100,7 +134,7 @@ namespace Destrospean.AutoHorseMount
 								{
 									return new FollowSubPathRouteAction(sim, processedPath, slaveObjects, slavesRoute);
 								}
-								var stroller = Stroller.GetStroller(sim, LotManager.GetLotAtPoint(r.GetCurrentStartPoint()));
+								var stroller = Stroller.GetStroller(sim, LotManager.GetLotAtPoint(rooo.GetCurrentStartPoint()));
 								if (stroller != null)
 								{
 									processedPath.AddObjectToIgnoreForRoute(stroller.ObjectId);
@@ -109,6 +143,7 @@ namespace Destrospean.AutoHorseMount
 							}
 							return new FollowSubPathRouteAction(Owner, processedPath);
 						case PathType.VehiclePath:
+						{
 							if (!SetTravelPreference.SimTravelPreferences.TryGetValue(sim.SimDescription.SimDescriptionId, out var travelPreference))
 							{
 								travelPreference = SetTravelPreference.kDefaultTravelPreference;
@@ -127,8 +162,8 @@ namespace Destrospean.AutoHorseMount
 											horse = horseSimDescriptions[RandomUtil.GetInt(horseSimDescriptions.Count - 1)].CreatedSim;
 										}
 										var priority = sim.CurrentInteraction.GetPriority();
-										var callPet = (CallPet)CallPet.Singleton.CreateInstance(horse, sim, new InteractionPriority(priority.Level, priority.Value + 1), false, true);
-										var mount = (Mount)Mount.Singleton.CreateInstance(horse, sim, new InteractionPriority(priority.Level, priority.Value + 1), false, true);
+										var callPet = (CallPet)CallPet.Singleton.CreateInstance(horse, sim, new InteractionPriority(priority.Level, priority.Value + 1f), false, true);
+										var mount = (Mount)Mount.Singleton.CreateInstance(horse, sim, new InteractionPriority(priority.Level, priority.Value + 1f), false, true);
 										callPet.NextInteraction = mount;
 										mount.NextInteraction = sim.CurrentInteraction;
 										sim.InteractionQueue.PushAsContinuation(horse.GetDistanceToObjectSquared(sim) < Sim.CallPet.kMinCallPetDistanceSqr ? (InteractionInstance)mount : callPet, sim.CurrentInteraction.MustRun);
@@ -137,6 +172,7 @@ namespace Destrospean.AutoHorseMount
 									goto case SetTravelPreference.TravelPreferences.Vehicle;
 							}
 							return new GetInVehicleRouteAction(Owner as Sim, processedPath);
+						}
 						case PathType.BoatPath:
 							if (sim.Posture is SittingInBoat sittingInBoat && sittingInBoat.Container is IBoat boat)
 							{
@@ -185,12 +221,11 @@ namespace Destrospean.AutoHorseMount
 							{
 								case PathType.SimPath:
 								case PathType.VehiclePath:
-									return new VehicleFollowSubPathRouteAction(Owner, processedPath);
-								case PathType.BoatPath:
-									return new BoatFollowSubPathRouteAction(Owner, processedPath);
 								case PathType.PortalPath:
 								case PathType.HorseLanePath:
 									return new VehicleFollowSubPathRouteAction(Owner, processedPath);
+								case PathType.BoatPath:
+									return new BoatFollowSubPathRouteAction(Owner, processedPath);
 							}
 							break;
 						case ILargeBird _:
