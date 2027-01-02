@@ -10,10 +10,18 @@ namespace Destrospean.Misc
     {
         private Action[] mActions;
 
-        public float Interval = 1f;
+        public float Interval;
 
-        public ActionScriptTaskRepeating(params Action[] actions)
+        public TimeUnit IntervalUnit;
+
+        public ActionScriptTaskRepeating(params Action[] actions) : this(1f, TimeUnit.Minutes, actions)
         {
+        }
+        
+        public ActionScriptTaskRepeating(float interval, TimeUnit intervalUnit, params Action[] actions)
+        {
+            Interval = interval;
+            IntervalUnit = intervalUnit;
             mActions = actions;
         }
         
@@ -30,7 +38,7 @@ namespace Destrospean.Misc
                             action();
                         }
                     }
-                    Simulator.Sleep((uint)SimClock.ConvertToTicks(Interval, TimeUnit.Minutes));
+                    Simulator.Sleep((uint)SimClock.ConvertToTicks(Interval, IntervalUnit));
                 }
             }
             catch (ResetException)
@@ -45,7 +53,12 @@ namespace Destrospean.Misc
 
         public static void Start(params Action[] actions)
         {
-            Simulator.AddObject(new ActionScriptTaskRepeating(actions));
+            Start(1f, TimeUnit.Minutes, actions);
+        }
+        
+        public static void Start(float interval, TimeUnit intervalUnit, params Action[] actions)
+        {
+            Simulator.AddObject(new ActionScriptTaskRepeating(interval, intervalUnit, actions));
         }
     }
 }
